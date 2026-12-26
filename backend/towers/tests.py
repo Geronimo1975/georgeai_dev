@@ -448,6 +448,17 @@ class QdrantSearchTests(Base):
             got = self._texts("kostet", self.calls)
         self.assertEqual(got, expected)
 
+    def test_crowded_qdrant_window_falls_back_to_local(self):
+        # A deactivate does not purge points from Qdrant, so enough inactive ones
+        # can fill the candidate window and hide the active answer past it. Search
+        # must still find it (by deferring to the local path that ranks every chunk).
+        crowders = [self.doc(f"Telefon Paket Preis Angebot Variante {n} im Angebot.", tower=self.calls) for n in range(10)]
+        Document.objects.filter(pk__in=[c.pk for c in crowders]).update(active=False)
+        hits = knowledge.search("Telefon Paket Preis Angebot", self.calls, limit=1)
+        self.assertTrue(hits)
+        self.assertTrue(all(c.document.active for _, c in hits))
+        self.assertNotIn("Variante", hits[0][1].text)
+
 
 @override_settings(AGENT_BACKEND="qdrant_n8n", N8N_AGENT_URL="http://n8n.test/webhook/agent",
                    N8N_AGENT_KEY="k-test", QDRANT_URL=":memory:")

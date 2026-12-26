@@ -123,9 +123,16 @@ def search(question, tower, floor=None, limit=8):
     """
     if settings.AGENT_BACKEND == "qdrant_n8n" and settings.QDRANT_URL:
         try:
-            return _search_qdrant(question, tower, floor, limit)
+            hits = _search_qdrant(question, tower, floor, limit)
+            if hits is not None:
+                return hits      # None: the window was crowded by inactive points — defer to local
         except Exception:
             log.exception("Qdrant retrieval failed; falling back to local search")
+    return _search_local(question, tower, floor, limit)
+
+
+def _search_local(question, tower, floor, limit):
+    """Rank every active chunk in Postgres with NumPy — the authoritative retrieval."""
     here = Q(document__tower=None) | Q(document__tower__active=True)
     if tower:
         here |= Q(document__tower=tower)
@@ -158,12 +165,12 @@ def _passes_filters(chunk, tower):
 
 
 def _search_qdrant(question, tower, floor, limit):
-    """Same ranking as the local path, but candidates come from the Qdrant serving index."""
+    """Same ranking as the local path, candidates from Qdrant. None → crowded window, defer to local."""
     from . import vectordb
     qvec = embed([question])[0]
-    hits = vectordb.query(qvec, limit * 5)
-    if floor:
-        hits = hits + vectordb.query(qvec, 3, floor_id=floor.pk)   # the own floor's best, even if globally crowded out
+    window = limit * 5
+    raw = vectordb.query(qvec, window)
+    hits = raw + (vectordb.query(qvec, 3, floor_id=floor.pk) if floor else [])   # the own floor's best, even if globally crowded out
     best = {}
     for s, p in hits:
         cid = p.get("chunk_id")
@@ -177,6 +184,10 @@ def _search_qdrant(question, tower, floor, limit):
             continue
         score = s + (.06 if tower and c.document.tower_id == tower.pk else 0) + (.06 if floor and c.document.floor_id == floor.pk else 0)
         scored.append((score, c))
+    # A deactivate never purges Qdrant, so a full window with too few servable hits
+    # means active passages were crowded past it: let local rank every active chunk.
+    if len(scored) < limit and len(raw) >= window:
+        return None
     if not scored:
         return []
     scored.sort(key=lambda t: -t[0])
