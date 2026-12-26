@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div class="col-12">
+<div class="card card-body">
+  <p>Vedeți ce pasaje găsește avatarul în documente și ce ar răspunde. Testele nu se numără la limita zilnică.</p>
+  <form method="post">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for f in form %}<p><label for="{{ f.id_for_label }}"><b>{{ f.label }}</b></label><br>{{ f }}{{ f.errors }}</p>{% endfor %}
+    <button class="btn btn-primary" type="submit">Întreabă</button>
+  </form>
+</div>
+{% if hits is not None %}
+<div class="card card-body">
+  <h2 style="font-size:1.25rem">Răspuns</h2>
+  {% if answer %}<p style="font-size:1.1rem;max-width:70ch">{{ answer }}</p>{% else %}<p>Modelul nu poate răspunde acum: {{ problem }}. Căutarea în documente funcționează și fără el.</p>{% endif %}
+  {% if not known %}<p><b>Potrivirea este slabă.</b> Dacă pasajele de mai jos nu răspund la întrebare, adăugați un document pe acest etaj.</p>{% endif %}
+  <h2 style="font-size:1.25rem;margin-top:1.5rem">Pasajele găsite</h2>
+  {% for score, c, good in hits %}
+  <div style="max-width:80ch;margin-bottom:1rem;{% if not good %}opacity:.6{% endif %}"><b>{{ score }}%</b> · <a href="{% url 'admin:towers_document_change' c.document_id %}">{{ c.document.title }}</a>, pagina {{ c.page }} · {{ c.document.floor|default:"tot turnul sau toate turnurile" }}<br>{{ c.text }}</div>
+  {% empty %}<p>Nu există încă documente aici.</p>{% endfor %}
+</div>
+{% endif %}
+</div>
+{% endblock %}
