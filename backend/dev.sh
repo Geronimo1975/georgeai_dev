@@ -25,11 +25,11 @@ PY="$VENV/bin/python"
 
 "$PY" manage.py migrate --noinput
 if [ -d ../agent/module ]; then "$PY" manage.py import_turnuri ../agent/module; fi   # only adds what is missing
-# The site with the avatar on every page: a preview copy, so ../site stays as it is.
-if [ -d ../site/cinematic ]; then
+# The site with the avatar on every page: a preview copy seeded from frontend/dist.
+if [ -d ../frontend/dist/cinematic ]; then
   export FRONTEND_DIR="${GEORGEAI_PREVIEW:-$HOME/.cache/georgeai-preview}"
   mkdir -p "$FRONTEND_DIR"
-  rsync -a --delete ../site/ "$FRONTEND_DIR/"
+  rsync -a --delete ../frontend/dist/ "$FRONTEND_DIR/"
   rsync -a --delete ../frontend/src/pages/cinematic/assets/district/ "$FRONTEND_DIR/cinematic/assets/district/"
   cp ../frontend/src/pages/cinematic/*.js ../frontend/src/pages/cinematic/*.css "$FRONTEND_DIR/cinematic/"
   cp ../frontend/src/assets/avatar.js "$FRONTEND_DIR/" && cp -R ../frontend/src/assets/avatar "$FRONTEND_DIR/"

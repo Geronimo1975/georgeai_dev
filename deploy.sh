@@ -16,7 +16,6 @@
 #   GEORGEAI_SSH_HOST   ssh host/alias          (default: macbook-air)
 #   GEORGEAI_REMOTE_DIR remote project dir       (default: /opt/georgeai)
 #   GEORGEAI_HOMEPAGE   export file to serve as index.html (default: GeorgeAI.dc.html)
-#   GEORGEAI_TEMPLATE_DIR  mirror each export here too (default: frontend/template; empty = skip)
 #
 set -euo pipefail
 
