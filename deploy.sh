@@ -2,14 +2,14 @@
 #
 # deploy.sh — georgeai.dev deployment pipeline
 #
-# Takes an HTML export (.zip) from the design tool, unpacks it into ./site,
+# Takes an HTML export (.zip) from the design tool, unpacks it into ./frontend/dist,
 # syncs the project to the VPS, brings up the nginx container behind Traefik,
 # and verifies the site is live.
 #
 # Usage:
-#   ./deploy.sh                       # use newest zip in ./frontend/src/export (or current ./site if none)
+#   ./deploy.sh                       # use newest zip in ./frontend/src/export (or current ./frontend/dist if none)
 #   ./deploy.sh frontend/src/export/georgeai.zip  # use a specific zip
-#   ./deploy.sh --no-content          # redeploy current ./site without unpacking a zip
+#   ./deploy.sh --no-content          # redeploy current ./frontend/dist without unpacking a zip
 #   ./deploy.sh --help
 #
 # Config via env (sensible defaults for this project):
@@ -29,12 +29,12 @@ PROD_HOSTS=("georgeai.dev")
 PROD_REDIRECT_HOSTS=("www.georgeai.dev")
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
-  sed -n '9,19p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '9,18p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 
 # ---------------------------------------------------------------------------
-# 1-2. build ./site (frontend/build.sh)
+# 1-2. build ./frontend/dist (frontend/build.sh)
 # ---------------------------------------------------------------------------
 # Sourced, not executed: the remote half below needs SSH_HOST, REMOTE_DIR,
 # PROJECT_DIR, SITE_DIR and the step/ok/warn/die helpers it defines.
@@ -56,7 +56,7 @@ step "Syncing to VPS"
 ssh_attempts=5
 for attempt in $(seq 1 "$ssh_attempts"); do
   if ssh -o BatchMode=yes -o ConnectTimeout=15 "$SSH_HOST" \
-       "mkdir -p \"$REMOTE_DIR/site\" \"$REMOTE_DIR/deploy\"" 2>/dev/null; then
+       "mkdir -p \"$REMOTE_DIR/frontend/dist\" \"$REMOTE_DIR/deploy\"" 2>/dev/null; then
     [ "$attempt" -gt 1 ] && ok "ssh connected on attempt $attempt"
     break
   fi
@@ -65,8 +65,12 @@ for attempt in $(seq 1 "$ssh_attempts"); do
   sleep $((attempt * 3))
 done
 
-rsync -az --delete -e ssh "$SITE_DIR"/ "$SSH_HOST:$REMOTE_DIR/site/"
-ok "site/ synced"
+# The web root is public and nginx workers are unprivileged, so a 0600 file there
+# is a 403. Normalise modes locally (rsync -a carries them over): macOS openrsync
+# rejects or silently ignores --chmod.
+chmod -R u=rwX,go=rX "$SITE_DIR"
+rsync -az --delete -e ssh "$SITE_DIR"/ "$SSH_HOST:$REMOTE_DIR/frontend/dist/"
+ok "frontend/dist/ synced"
 # nginx.conf is bind-mounted into the container as a single file. rsync replaces
 # it with a new inode, but the running container stays bound to the old one — so
 # neither `nginx -s reload` nor plain `up -d` can ever pick up the change.
@@ -100,7 +104,7 @@ ok "backend source synced"
 # ---------------------------------------------------------------------------
 step "Bringing up container"
 # `up -d` recreates on any compose/label change and is a no-op otherwise; the
-# bind-mounted ./site directory is live the instant rsync finishes. The one
+# bind-mounted ./frontend/dist directory is live the instant rsync finishes. The one
 # blind spot is the single-file nginx.conf mount (see step 3): when that file
 # changed we must force-recreate so the container rebinds to the new inode.
 COMPOSE_FLAGS="--remove-orphans"
