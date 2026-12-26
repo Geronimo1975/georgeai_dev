@@ -171,8 +171,8 @@ venv.bak/
 # design-tool export on every run and reach the VPS by rsync from the working
 # tree, never via git. Tracking them meant ~99 MB of regenerated binaries
 # churning on every deploy — including the mp4s deploy.sh itself rewrites with
-# ffmpeg +faststart. Edit the sources instead: the design-tool export, seo/,
-# brand/, images/, pages/, backend/assets/ or deploy.sh.
+# ffmpeg +faststart. Edit the sources instead: the design-tool export,
+# frontend/src/{seo,brand,images,pages}/, backend/assets/ or deploy.sh.
 /site/
 /frontend/template/
 
@@ -238,7 +238,7 @@ __marimo__/
 # .superpowers/
 
 # georgeai deploy — export zips are build inputs, not source
-exports/*.zip
+frontend/src/export/*.zip
 update/*.zip
 /GeorgeAI.dev.zip
 

@@ -7,8 +7,8 @@
 # and verifies the site is live.
 #
 # Usage:
-#   ./deploy.sh                       # use newest zip in ./exports (or current ./site if none)
-#   ./deploy.sh exports/georgeai.zip  # use a specific zip
+#   ./deploy.sh                       # use newest zip in ./frontend/src/export (or current ./site if none)
+#   ./deploy.sh frontend/src/export/georgeai.zip  # use a specific zip
 #   ./deploy.sh --no-content          # redeploy current ./site without unpacking a zip
 #   ./deploy.sh --help
 #
@@ -187,4 +187,4 @@ for h in "${PROD_REDIRECT_HOSTS[@]}"; do check_redirect_to_apex "https://$h"; do
 step "Done"
 [ "$DEPLOY_FAIL" -eq 0 ] || die "a host is reachable but returned a non-200 status — see above"
 ok "Live:  https://georgeai.dev"
-printf "\n%sTip:%s drop a new export in ./exports and re-run ./deploy.sh to publish.\n" "$C_BOLD" "$C_RST"
+printf "\n%sTip:%s drop a new export in ./frontend/src/export and re-run ./deploy.sh to publish.\n" "$C_BOLD" "$C_RST"

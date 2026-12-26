@@ -3,7 +3,7 @@ import os, re, json
 from pathlib import Path
 from merge_frag import TOPBAR, MARQ, HOW, WORK4, WORK_HEAD, SVCGRID, FAQ, FAQ_LD, NEWSLETTER, LEGAL_BODY
 FRAG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frag')
-# Repo root is two levels up from tools/cinematic/, so these run from any clone, not just the author's.
+# frontend/src/ is two levels up from tools/cinematic/, so these run from any clone, not just the author's.
 REPO = Path(__file__).resolve().parents[2]
 OUT = str(REPO / 'pages' / 'cinematic')
 BASE = '/cinematic/'
@@ -417,7 +417,7 @@ lg = page_head('Legal', 'Imprint, privacy, terms, cookies.', 'The legal document
 pages['legal/index.html'] = head('Legal: Imprint, Privacy, Terms, Cookies | GeorgeAI', 'Impressum, Datenschutzerklaerung, AGB and cookie policy for georgeai.dev in EN, DE, FR, RO and AR.', 'legal/', extra_js=f'<script src="/legal-data.js" defer></script>\n<script src="{BASE}legal.js?v=6" defer></script>\n') + nav(None) + fix(lg) + '\n</main>\n\n' + footer()
 
 # ---- CONFIGURATOR: services from georgeai_services.json, rules from its configurator block
-_cfg = json.load(open(REPO / 'georgeai_services.json', encoding='utf-8'))
+_cfg = json.load(open(REPO / 'data' / 'georgeai_services.json', encoding='utf-8'))
 _svcs, _conf = _cfg['services'], _cfg['configurator']
 _grp = {}
 for _x in _svcs: _grp.setdefault(_x.get('group') or _x.get('category'), []).append(_x)

@@ -7,7 +7,7 @@ from pathlib import Path
 from district_i18n import T as DISTRICT
 LANGS = ['de', 'fr', 'ro', 'ar']
 NAMES = {'en': 'EN', 'de': 'DE', 'fr': 'FR', 'ro': 'RO', 'ar': 'AR'}
-# Repo root is two levels up from tools/cinematic/, so this runs from any clone, not just the author's.
+# frontend/src/ is two levels up from tools/cinematic/, so this runs from any clone, not just the author's.
 ROOT = str(Path(__file__).resolve().parents[2] / 'pages' / 'cinematic')
 BASE = '/cinematic/'
 missing = set()

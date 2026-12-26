@@ -535,8 +535,8 @@ def main():
             urls.insert(2, (f"{BASE}/blog/", "0.8"))
         n_posts = len(posts)
 
-    # repo-owned pages (pages/ next to the services JSON), e.g. /cinematic/ in 5 languages
-    extra = page_urls(Path(sys.argv[1]).resolve().parent / "pages")
+    # repo-owned pages (pages/ next to seo/), e.g. /cinematic/ in 5 languages
+    extra = page_urls(CINEMATIC.parent)
     known = {u[0] for u in urls}
     urls.extend(u for u in extra if u[0] not in known)
 

@@ -1,6 +1,8 @@
-"""Loads agent/module/ (one folder per tower, one subfolder per floor) into the panel.
+"""Loads a module/ folder (one folder per tower, one subfolder per floor) into the panel.
 
-    python manage.py import_turnuri ../agent/module
+    python manage.py import_turnuri <path/to/module>
+
+The source folder is no longer part of the project: agent/module/ was archived.
 
 Safe to repeat: a file already in the panel is left alone. Files and folders that
 start with _ or . are skipped.

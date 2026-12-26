@@ -43,7 +43,7 @@ WORK4 = '<!-- ===================== WORK ===================== -->\n<section cla
     f'<article class="tile reveal"><img src="{BASE}assets/{img}" alt="{alt}" loading="lazy" width="{w}" height="{h}"><div class="tile-text"><p class="mono">{tag}</p><h3>{t}</h3><p>{d}</p></div></article>'
     for img, w, h, alt, tag, t, d in _TILES) + '</div>\n</section>\n'
 
-_svcj = json.load(open(Path(__file__).resolve().parents[2] / 'georgeai_services.json', encoding='utf-8'))
+_svcj = json.load(open(Path(__file__).resolve().parents[2] / 'data' / 'georgeai_services.json', encoding='utf-8'))
 _svc = _svcj['services']
 def _slug(n): return {'SEO / AIO / GEO': 'seo-aio-geo'}.get(n, re.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-'))
 _groups = {}

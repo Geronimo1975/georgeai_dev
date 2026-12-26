@@ -8,7 +8,7 @@
 #
 # deploy.sh SOURCES this file, so the config vars and output helpers defined
 # here are the ones its rsync/compose/health block uses. It also runs on its own:
-#   bash frontend/build.sh [exports/georgeai.zip | --no-content]
+#   bash frontend/build.sh [frontend/src/export/georgeai.zip | --no-content]
 #
 # Config via env: see the header of deploy.sh.
 #
@@ -21,10 +21,10 @@ SSH_HOST="${GEORGEAI_SSH_HOST:-macbook-air}"
 REMOTE_DIR="${GEORGEAI_REMOTE_DIR:-/opt/georgeai}"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SITE_DIR="$PROJECT_DIR/site"
-EXPORTS_DIR="$PROJECT_DIR/exports"
+EXPORTS_DIR="$PROJECT_DIR/frontend/src/export"
 # SEO/GEO assets kept OUT of the design export (robots, sitemap, llms.txt, favicon,
 # and the <head> meta block) so they survive every re-export. Injected into ./site below.
-SEO_DIR="$PROJECT_DIR/seo"
+SEO_DIR="$PROJECT_DIR/frontend/src/seo"
 # also mirror each unpacked export here so the Django frontend (backend/) can build
 # against it. Set GEORGEAI_TEMPLATE_DIR= (empty) to skip the mirror.
 TEMPLATE_DIR="${GEORGEAI_TEMPLATE_DIR-$PROJECT_DIR/frontend/template}"
@@ -33,16 +33,16 @@ TEMPLATE_DIR="${GEORGEAI_TEMPLATE_DIR-$PROJECT_DIR/frontend/template}"
 case "$REMOTE_DIR" in *" "*) printf 'GEORGEAI_REMOTE_DIR must not contain spaces\n' >&2; exit 1 ;; esac
 
 ASSETS_DIR="$PROJECT_DIR/backend/assets"
-PAGES_DIR="$PROJECT_DIR/pages"
+PAGES_DIR="$PROJECT_DIR/frontend/src/pages"
 # brand accent layer — rewrites the export's hard-coded coral into theme-aware,
 # WCAG-passing accents (see brand/apply_brand.py). Survives re-exports.
-BRAND_DIR="$PROJECT_DIR/brand"
+BRAND_DIR="$PROJECT_DIR/frontend/src/brand"
 # image layer — the export leaves empty placeholder slots (About portrait, News
 # cards, every service-detail view). images/apply_images.py swaps them for the
 # committed on-brand SVG mockups. Survives re-exports.
-IMAGES_DIR="$PROJECT_DIR/images"
-HERO_DIR="$PROJECT_DIR/hero"
-IDN_DIR="$PROJECT_DIR/idn"
+IMAGES_DIR="$PROJECT_DIR/frontend/src/images"
+HERO_DIR="$PROJECT_DIR/frontend/src/hero"
+IDN_DIR="$PROJECT_DIR/frontend/src/idn"
 
 # ---------------------------------------------------------------------------
 # pretty output
@@ -179,9 +179,9 @@ PYEOF
 
   # real, crawlable per-service pages + blog + sitemap (overwrites the static
   # seo/sitemap.xml copy with the full URL list). Failure must not block deploy.
-  if [ -f "$SEO_DIR/generate_service_pages.py" ] && [ -f "$PROJECT_DIR/georgeai_services.json" ] \
+  if [ -f "$SEO_DIR/generate_service_pages.py" ] && [ -f "$PROJECT_DIR/frontend/src/data/georgeai_services.json" ] \
      && command -v python3 >/dev/null; then
-    if python3 "$SEO_DIR/generate_service_pages.py" "$PROJECT_DIR/georgeai_services.json" "$SITE_DIR" "$PROJECT_DIR/blog"; then
+    if python3 "$SEO_DIR/generate_service_pages.py" "$PROJECT_DIR/frontend/src/data/georgeai_services.json" "$SITE_DIR" "$PROJECT_DIR/frontend/src/blog"; then
       ok "generated service pages + blog + sitemap"
     else
       warn "service page generation failed — deploy continues with static sitemap"

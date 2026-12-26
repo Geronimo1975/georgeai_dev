@@ -23,8 +23,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "hero" / "hero-cinema.js"
-PALETTE_PATH = ROOT / "brand" / "palette.json"
+SRC = ROOT / "frontend" / "src" / "hero" / "hero-cinema.js"
+PALETTE_PATH = ROOT / "frontend" / "src" / "brand" / "palette.json"
 
 # These mirror the `colors` fallback object in hero/hero-cinema.js, which are
 # the export's own cream palette. readColors() normally overrides them, but they

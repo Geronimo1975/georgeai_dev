@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "pages" / "pricing" / "index.html"
-STYLE = ROOT / "pages" / "cinematic" / "style.css"
+PAGE = ROOT / "frontend" / "src" / "pages" / "pricing" / "index.html"
+STYLE = ROOT / "frontend" / "src" / "pages" / "cinematic" / "style.css"
 
 AA = 4.5
 
