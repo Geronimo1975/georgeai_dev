@@ -4,6 +4,7 @@ import json
 import os
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 
@@ -179,6 +180,42 @@ class ConsoleApiTests(TestCase):
         r = self.client.get("/console/")
         self.assertEqual(r.status_code, 302)
         self.assertTrue(r["Location"].startswith("/console/login/"))
+
+
+# ------------------------------------------------------------------ static shell + public assets
+
+# The console shell + its assets live in frontend/src/console/ (copied to
+# dist/console/ by build.sh). CI never builds the frontend, so point FRONTEND_DIR
+# at the committed source tree, where the same files exist, to serve them here.
+FRONTEND_SRC = settings.BASE_DIR.parent / "frontend" / "src"
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, FRONTEND_DIR=FRONTEND_SRC)
+class ConsoleShellTests(TestCase):
+    """/console/ is a static shell file plus public sub-resources served by
+    console_page — not a server-rendered template (frontend-isolation task 5)."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(email="shell@example.com", password="pw-123456!")
+
+    def test_console_shell_is_static_and_bootstraps(self):
+        self.client.force_login(self.user)
+        r = self.client.get("/console/")
+        self.assertEqual(r.status_code, 200)
+        body = b"".join(r.streaming_content)        # FileResponse streams; .content would raise
+        self.assertIn(b"/console/app.js", body)      # absolute asset path (console_page serves it)
+        self.assertNotIn(b"/static/console/", body)  # NOT the old {% static %} rendering
+        self.assertNotIn(b"{%", body)                # no unrendered template tags — the shell is static
+
+    def test_console_asset_is_public_and_typed(self):
+        # app.js is a public sub-resource: no session, correct Content-Type, before any login gate.
+        r = self.client.get("/console/app.js")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r["Content-Type"], "text/javascript")
+
+    def test_console_asset_path_traversal_is_rejected(self):
+        r = self.client.get("/console/vendor/../../../backend/settings.py")
+        self.assertEqual(r.status_code, 404)
 
 
 # ------------------------------------------------------------------ preferences, styles, feedback

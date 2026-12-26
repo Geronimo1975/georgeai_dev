@@ -40,6 +40,10 @@ BRAND_DIR="$PROJECT_DIR/frontend/src/brand"
 IMAGES_DIR="$PROJECT_DIR/frontend/src/images"
 HERO_DIR="$PROJECT_DIR/frontend/src/hero"
 IDN_DIR="$PROJECT_DIR/frontend/src/idn"
+# console layer — the GeorgeAI Console SPA shell + its public sub-resources
+# (app.js, app.css, fonts/, vendor/). Copied verbatim into dist/console/, where
+# Django's console_page serves them (shell login-gated, assets public).
+CONSOLE_DIR="$PROJECT_DIR/frontend/src/console"
 
 # ---------------------------------------------------------------------------
 # pretty output
@@ -311,7 +315,7 @@ apply_prune() {
   [ -n "$removed" ] && ok "pruned from web root:$removed"
 
   # surface anything new the next export drops in, without deleting it
-  local known=" index.html GeorgeAI.dc.html assets services blog pricing about work \
+  local known=" index.html GeorgeAI.dc.html assets services blog pricing about work console \
 auth.js audit.js support.js services-data.js legal-data.js responsive.css \
 robots.txt sitemap.xml robots-de.txt sitemap-de.xml llms.txt favicon.svg \
 favicon.ico favicon-32.png apple-touch-icon.png logo-mark.png logo-mark-ink.png logo-512.png "
@@ -449,6 +453,21 @@ apply_pages() {
   [ -d "$PAGES_DIR" ] || return 0
   cp -R "$PAGES_DIR"/. "$SITE_DIR"/
   ok "pages: $(find "$PAGES_DIR" -name index.html | sed "s|$PAGES_DIR/||;s|/index.html||" | tr '\n' ' ')"
+}
+
+# ---------------------------------------------------------------------------
+# console layer — the GeorgeAI Console SPA is a static shell
+# (frontend/src/console/index.html) plus public sub-resources (app.js, app.css,
+# fonts/, vendor/). Copied verbatim into dist/console/, where Django's
+# console_page serves the shell (login-gated) and the assets (public) from
+# settings.FRONTEND_DIR/console. Kept out of the export; runs on every deploy
+# incl. --no-content. Idempotent.
+# ---------------------------------------------------------------------------
+apply_console() {
+  [ -d "$CONSOLE_DIR" ] || { warn "console/ not found — skipping console shell"; return 0; }
+  mkdir -p "$SITE_DIR/console"
+  cp -R "$CONSOLE_DIR"/. "$SITE_DIR/console"/
+  ok "console shell + assets: $(ls "$CONSOLE_DIR" | tr '\n' ' ')"
 }
 
 
@@ -796,6 +815,7 @@ PY
   apply_idn
   apply_images
   apply_pages
+  apply_console
   apply_prune
   apply_media
   apply_image_opt
@@ -814,6 +834,7 @@ else
   apply_idn
   apply_images
   apply_pages
+  apply_console
   apply_prune
   apply_media
   apply_image_opt
