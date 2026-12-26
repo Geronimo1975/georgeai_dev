@@ -121,6 +121,11 @@ def search(question, tower, floor=None, limit=8):
 
     All active towers are searched, because visitors ask about anything on any page. Returns [(score, Chunk)], best first.
     """
+    if settings.AGENT_BACKEND == "qdrant_n8n" and settings.QDRANT_URL:
+        try:
+            return _search_qdrant(question, tower, floor, limit)
+        except Exception:
+            log.exception("Qdrant retrieval failed; falling back to local search")
     here = Q(document__tower=None) | Q(document__tower__active=True)
     if tower:
         here |= Q(document__tower=tower)
@@ -139,6 +144,45 @@ def search(question, tower, floor=None, limit=8):
     own = [i for i in order if floor and chunks[i].document.floor_id == floor.pk][:3]
     picked = own + [i for i in order if i not in own][:limit - len(own)]
     return [(float(score[i]), chunks[i]) for i in sorted(picked, key=lambda i: -score[i])]
+
+
+def _passes_filters(chunk, tower):
+    """Live equivalent of the SQL `here` + active/status predicate (not the stale Qdrant payload)."""
+    d = chunk.document
+    if not d.active or d.status != Document.Status.READY:
+        return False
+    if d.floor_id and not d.floor.active:
+        return False
+    tw = d.tower
+    return tw is None or tw.active or (tower is not None and d.tower_id == tower.pk)
+
+
+def _search_qdrant(question, tower, floor, limit):
+    """Same ranking as the local path, but candidates come from the Qdrant serving index."""
+    from . import vectordb
+    qvec = embed([question])[0]
+    hits = vectordb.query(qvec, limit * 5)
+    if floor:
+        hits = hits + vectordb.query(qvec, 3, floor_id=floor.pk)   # the own floor's best, even if globally crowded out
+    best = {}
+    for s, p in hits:
+        cid = p.get("chunk_id")
+        if cid is not None and (cid not in best or s > best[cid]):
+            best[cid] = s
+    live = {c.pk: c for c in Chunk.objects.filter(pk__in=list(best)).select_related("document__floor", "document__tower")}
+    scored = []
+    for cid, s in best.items():
+        c = live.get(cid)
+        if c is None or not _passes_filters(c, tower):
+            continue
+        score = s + (.06 if tower and c.document.tower_id == tower.pk else 0) + (.06 if floor and c.document.floor_id == floor.pk else 0)
+        scored.append((score, c))
+    if not scored:
+        return []
+    scored.sort(key=lambda t: -t[0])
+    own = [i for i, (_, c) in enumerate(scored) if floor and c.document.floor_id == floor.pk][:3]
+    picked = [scored[i] for i in own] + [scored[i] for i in range(len(scored)) if i not in own][:limit - len(own)]
+    return sorted(picked, key=lambda t: -t[0])
 
 
 def ready(tower, floor, lang):

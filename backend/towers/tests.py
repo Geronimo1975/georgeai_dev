@@ -381,3 +381,69 @@ class IngestionQdrantTests(Base):
         self.assertTrue(self.vectordb.query(fake_embed(["Testen"])[0], limit=5))
         d.delete()
         self.assertEqual([p for _, p in self.vectordb.query(fake_embed(["Testen"])[0], limit=5) if p["doc_id"] == pk], [])
+
+
+@override_settings(AGENT_BACKEND="qdrant_n8n", QDRANT_URL=":memory:")
+class QdrantSearchTests(Base):
+    """Retrieval through Qdrant must match the local path and honour live active flags."""
+
+    def setUp(self):
+        super().setUp()
+        from . import vectordb
+        vectordb._client = None
+        self.addCleanup(lambda: setattr(vectordb, "_client", None))
+        vectordb.ensure_collection()
+        self.vectordb = vectordb
+        # dual-write builds the same corpus in Postgres and in-memory Qdrant
+        self.d_calls = self.doc("Telefon Paket kostet 690 Euro im Monat, sagt der Turm.", tower=self.calls)
+        self.d_seo = self.doc("SEO Audit kostet 490 Euro einmalig, sagt der andere Turm.", tower=self.seo)
+        self.d_common = self.doc("Umsatzsteuer kostet nichts extra, das gilt für alle.")
+        self.d_f1 = self.doc("Kalender Termin buchen geht automatisch bei Anruf Eins.", floor=self.f1)
+        self.d_f2 = self.doc("Kalender Termin buchen geht automatisch bei Anruf Zwei.", floor=self.f2)
+
+    def _texts(self, q, tower, floor=None, limit=8):
+        return [c.text for _, c in knowledge.search(q, tower, floor, limit)]
+
+    def test_qdrant_search_matches_local_search(self):
+        for q, tower, floor in [("kostet", self.calls, None),
+                                ("SEO Audit kostet", self.calls, None),
+                                ("Umsatzsteuer", self.seo, None),
+                                ("Termin buchen", self.calls, self.f2),
+                                ("Termin buchen", self.calls, self.f1)]:
+            with mock.patch.object(self.vectordb, "query", wraps=self.vectordb.query) as spy:
+                via_qdrant = self._texts(q, tower, floor)
+            self.assertTrue(spy.called, f"Qdrant path not used for {q!r}")
+            with self.settings(AGENT_BACKEND="local"):
+                via_local = self._texts(q, tower, floor)
+            # Same passages, best-first. Exact order on tied scores is a sort artifact, not a contract.
+            self.assertEqual(sorted(via_qdrant), sorted(via_local), f"different passages for {q!r}, floor={floor}")
+            if via_local:
+                self.assertEqual(via_qdrant[0], via_local[0], f"different top passage for {q!r}, floor={floor}")
+
+    def test_qdrant_search_respects_active_toggles(self):
+        self.assertTrue(any("490" in t for t in self._texts("SEO Audit kostet", self.calls)))
+        Tower.objects.filter(pk=self.seo.pk).update(active=False)
+        self.assertFalse(any("490" in t for t in self._texts("SEO Audit kostet", self.calls)))
+        self.assertTrue(any("Zwei" in t for t in self._texts("Termin buchen", self.calls)))
+        Floor.objects.filter(pk=self.f2.pk).update(active=False)
+        self.assertFalse(any("Zwei" in t for t in self._texts("Termin buchen", self.calls)))
+        Floor.objects.filter(pk=self.f2.pk).update(active=True)
+        Document.objects.filter(pk=self.d_f2.pk).update(active=False)
+        self.assertFalse(any("Zwei" in t for t in self._texts("Termin buchen", self.calls)))
+
+    def test_qdrant_search_keeps_own_floor_best(self):
+        for n in range(4):
+            self.doc(f"Kalender Termin buchen geht automatisch, Fassung {n}.", floor=self.f2)
+        hits = knowledge.search("Termin buchen", self.calls, self.f1, limit=2)
+        self.assertIn(self.f1.pk, [c.document.floor_id for _, c in hits])
+
+    def test_qdrant_unreachable_falls_back_to_local(self):
+        with self.settings(AGENT_BACKEND="local"):
+            expected = self._texts("kostet", self.calls)
+
+        def boom(*a, **k):
+            raise RuntimeError("qdrant down")
+
+        with mock.patch.object(self.vectordb, "query", boom):
+            got = self._texts("kostet", self.calls)
+        self.assertEqual(got, expected)
