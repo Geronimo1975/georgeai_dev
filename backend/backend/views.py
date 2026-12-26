@@ -8,6 +8,7 @@ returned verbatim as files — never rendered server-side.
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import SuspiciousFileOperation
 from django.http import FileResponse, Http404
 from django.shortcuts import render
@@ -52,3 +53,23 @@ def auth_js(request):
     if not path.is_file():
         raise Http404("Not found")
     return FileResponse(path.open("rb"), content_type="text/javascript")
+
+
+@staff_member_required
+def staff_file(request, path):
+    """An uploaded document, for signed-in staff only."""
+    try:
+        full = Path(safe_join(str(settings.MEDIA_ROOT), path))
+    except SuspiciousFileOperation:
+        raise Http404("Not found")
+    if not full.is_file():
+        raise Http404("Not found")
+    return FileResponse(full.open("rb"), as_attachment=full.suffix.lower() != ".pdf")
+
+
+def screen_file(request, name):
+    """A film for the screens in the rooms. Local preview only; nginx serves /ecrane/ in production."""
+    full = Path(settings.MEDIA_ROOT) / "ecrane" / Path(name).name
+    if not full.is_file():
+        raise Http404("Not found")
+    return FileResponse(full.open("rb"))

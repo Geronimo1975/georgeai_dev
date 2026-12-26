@@ -75,6 +75,16 @@ def replace_section_p(block: str, lang: str, index: int, text: str) -> str:
     return block[:span[0]] + js_string(text) + block[span[1]:]
 
 
+def add_agent_privacy(js: str, lang: str, section: dict) -> str:
+    """Append (or refresh) the AI-agent section at the end of one language's privacy policy."""
+    m = re.search(r'\n    %s: \{\n.*?\n      privacy: \{.*?sections: \[(.*?)\n      \] \}' % re.escape(lang), js, re.S)
+    if not m:
+        raise PatchError(f"{lang}: privacy sections not found")
+    body = re.sub(r"\n[^\n]*/\* ai-agent \*/[^\n]*", "", m.group(1)).rstrip().rstrip(",")
+    line = "\n        /* ai-agent */ { h: %s, p: %s }," % (js_string(section["h"]), js_string(section["p"]))
+    return js[:m.start(1)] + body + "," + line + js[m.end(1):]
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print(__doc__.strip().splitlines()[-1], file=sys.stderr)
@@ -130,6 +140,10 @@ def main() -> int:
             if leftovers:
                 raise PatchError(f"{lang}: placeholders remain in the Impressum: {leftovers}")
             js = js[:start] + block + js[end:]
+        agent_file = seo_dir / "privacy_agent.json"   # the AI agent in the hero (agent/README.md)
+        if agent_file.exists():
+            for lang, section in json.loads(agent_file.read_text(encoding="utf-8")).items():
+                js = add_agent_privacy(js, lang, section)
     except (PatchError, KeyError) as exc:
         print(f"legal layer: refused to patch — {exc} (nothing written)", file=sys.stderr)
         return 1

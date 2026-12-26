@@ -180,6 +180,7 @@ venv.bak/
 /backend/.env
 /backend/.venv/
 /backend/logs/
+/uploads/
 # /staticfiles/
 # /media/
 

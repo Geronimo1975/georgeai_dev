@@ -4,6 +4,42 @@
     "ignoreFiles": [],
     "ignoreValues": [
       {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "hero-showcase/film/index.html"
+        ],
+        "createdAt": "2026-12-22T11:47:41.957Z",
+        "reason": "cinematic HUD motion-graphic film backdrop, not UI chrome: restrained accent glow is the intended film aesthetic"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "hero-showcase/index.html"
+        ],
+        "createdAt": "2026-12-22T16:42:00.000Z",
+        "reason": "Single-family Plus Jakarta Sans is a locked brand token (brand/palette.json, DESIGN-claude.md) for georgeai.dev — a deliberate brand constraint, not an unconsidered default."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "hero-showcase/index.html"
+        ],
+        "createdAt": "2026-12-22T16:42:00.000Z",
+        "reason": "The flagged .trust section insets content via the .wrap gutter (width:min(100% - 2*24px, 1200px) + margin-inline:auto) plus 32px block padding; content is not visually flush. Static analysis misses margin-based gutters (verified --maxw:1200px is defined)."
+      },
+      {
+        "rule": "monotonous-spacing",
+        "value": "*",
+        "files": [
+          "hero-showcase/index.html"
+        ],
+        "createdAt": "2026-12-22T16:42:00.000Z",
+        "reason": "Page uses a 9-step 4px modular scale (4/8/12/16/24/32/48/64/96): section spacing 24-96px, component gaps 8px. The 8px frequency reflects many small components, not missing hierarchy."
+      },
+      {
         "rule": "overused-font",
         "value": "plus jakarta sans",
         "createdAt": "2026-11-14T20:16:05.600Z",

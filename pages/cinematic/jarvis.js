@@ -1,5 +1,5 @@
 /* Jarvis-style assistant demo. Runs entirely in the browser: a small intent parser drives a live
-   device panel, speaks back with speechSynthesis, and listens with webkitSpeechRecognition where
+   device panel, answers in text, and listens with webkitSpeechRecognition where
    available. ponytail: rule-based intents; swap `understand()` for a fetch to the n8n webhook when
    the real assistant goes live. */
 (() => {
@@ -50,21 +50,7 @@
     return new Promise(res => { let i = 0; const step = () => { body.textContent = text.slice(0, ++i); log.scrollTop = log.scrollHeight; if (i < text.length) setTimeout(step, 14); else res(); }; step(); });
   }
 
-  /* ---------- voice out ---------- */
-  let voiceOn = 'speechSynthesis' in window;
-  function speak(text) {
-    if (!voiceOn) return;
-    try {
-      speechSynthesis.cancel();
-      const VL = { en: 'en-GB', de: 'de-DE', fr: 'fr-FR', ro: 'ro-RO', ar: 'ar-SA' }[L];
-      const u = new SpeechSynthesisUtterance(text); u.lang = VL; u.rate = 1.02; u.pitch = .9;
-      const vs = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith(VL.slice(0, 2)));
-      const v = vs.find(v => /Daniel|Arthur|Google UK English Male|Markus|Thomas|Andrei|Majed/.test(v.name)) || vs[0];
-      if (v) u.voice = v;
-      u.onstart = () => { level = .9; root.classList.add('thinking'); }; u.onend = u.onerror = () => { level = .15; root.classList.remove('thinking'); };
-      speechSynthesis.speak(u);
-    } catch (_) { voiceOn = false; }
-  }
+  /* no voice out: the browser's robotic voice is never used on this site (tools/cinematic/voice.py) */
 
   /* ---------- the brain (rule-based, five languages) ---------- */
   const LANG = (document.documentElement.lang || 'en').slice(0, 2);
@@ -147,9 +133,8 @@
     const reply = (parts.length > 1 ? parts.map(understand) : [understand(text)]).join(' ');
     lat.textContent = Math.round(performance.now() - t0) + ' ms';
     render();
-    speak(reply);
     await say(reply, 'ai');
-    root.classList.remove('thinking'); if (!speechSynthesis?.speaking) level = .15;
+    root.classList.remove('thinking'); level = .15;
     busy = false;
   }
 

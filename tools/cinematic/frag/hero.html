@@ -1,59 +1,61 @@
-<!-- ===================== HERO ===================== -->
-<section class="hero" id="hero" aria-label="Introduction">
-  <div class="stage" id="stage">
-    <div class="boot" aria-hidden="true"><i></i><span class="mono">Initialising · GeorgeAI</span></div>
-    <div class="poster" aria-hidden="true">
-            <div class="beam beam-a"></div>
-      <div class="beam beam-b"></div>
-      <div class="still"><img src="assets/hero-still.jpg" alt="" width="1920" height="1072" fetchpriority="high"></div>
-            <div class="particles"></div>
-      <div class="holos">
-        <div class="holo h1" data-depth="1.2"><p class="mono">Enquiry pipeline</p><svg viewBox="0 0 120 44"><g class="bars"><rect x="2" y="30" width="8" height="14"/><rect x="14" y="24" width="8" height="20"/><rect x="26" y="28" width="8" height="16"/><rect x="38" y="18" width="8" height="26"/><rect x="50" y="20" width="8" height="24"/><rect x="62" y="10" width="8" height="34"/><rect x="74" y="14" width="8" height="30"/><rect x="86" y="6" width="8" height="38"/><rect x="98" y="8" width="8" height="36"/><rect x="110" y="2" width="8" height="42" class="hot"/></g></svg><b>+38%</b><small>booked this month</small></div>
-        <div class="holo h5" data-depth="0.7"><p class="mono">Systems</p><b><span class="dot"></span>Online</b><small>12 / 12 services · 1.8 s response</small></div>
-        <div class="holo h6" data-depth="1"><p class="mono">Languages</p><div class="chips-h"><span>EN</span><span>DE</span><span>FR</span><span>RO</span></div><small>caller's language, always</small></div>
+<!-- ===================== HERO: the agent district ===================== -->
+<!-- Behaviour: assets/district/district.js. Look: assets/district/district.css. Copy in other languages: district_i18n.py.
+     data-endpoint: receives a POST with room, level, lang, question; must return JSON with "answer". While it is empty the free-text field stays hidden. The agent itself: agent/README.md. -->
+<section class="hero district" id="hero" aria-label="Introduction" data-endpoint="/api/agent">
+  <div class="stage d-stage" id="stage">
+    <div class="d-view" id="d-view"><img src="/cinematic/assets/district/poster.webp?v=3" alt="Nine skyscrapers on the waterfront at dusk" width="3000" height="1000" fetchpriority="high"></div>
+    <div class="d-shade" aria-hidden="true"></div>
+    <div class="d-copy" id="d-copy">
+      <h1>Every tower is an agent that works for you.</h1>
+      <p>Pick a tower and ride up the floors to see what happens inside.</p>
+    </div>
+    <nav class="d-icons" id="d-icons" aria-label="Agent towers">
+      <button type="button" data-i="0" aria-label="Avatars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><path d="M9 9h.01" /><path d="M15 9h.01" /></svg><span aria-hidden="true">Avatars</span></button>
+      <button type="button" data-i="1" aria-label="Voice agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg><span aria-hidden="true">Voice agents</span></button>
+      <button type="button" data-i="2" aria-label="AI in SEO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><span aria-hidden="true">AI in SEO</span></button>
+      <button type="button" data-i="3" aria-label="Automation"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.8 16.8c.45 0 .6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4H9c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c.45 0 .6-.15.6-.6s-.15-.6-.6-.6h-1.2c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H15c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H7.8c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H.6c-.45 0-.6.15-.6.6s.15.6.6.6h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6"/></svg><span aria-hidden="true">Automation</span></button>
+      <button type="button" data-i="4" aria-label="Software development"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></svg><span aria-hidden="true">Software development</span></button>
+      <button type="button" data-i="5" aria-label="Call agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9" /><path d="M13 6a5 5 0 0 1 5 5" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg><span aria-hidden="true">Call agents</span></button>
+      <button type="button" data-i="6" aria-label="Machine learning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13h4" /><path d="M12 18h6a2 2 0 0 1 2 2v1" /><path d="M12 8h8" /><path d="M12 9a4.17 4.17 0 0 1-3 4" /><path d="M16 8V5a2 2 0 0 1 2-2" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /><path d="M6.294 6.294A3 3 0 1 1 12 5v13a4 4 0 1 1-7.967-.518" /><circle cx="16" cy="13" r=".5" fill="currentColor" /><circle cx="18" cy="3" r=".5" fill="currentColor" /><circle cx="20" cy="21" r=".5" fill="currentColor" /><circle cx="20" cy="8" r=".5" fill="currentColor" /></svg><span aria-hidden="true">Machine learning</span></button>
+      <button type="button" data-i="7" aria-label="Lead gen and CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg><span aria-hidden="true">Lead gen and CRM</span></button>
+      <button type="button" data-i="8" aria-label="Assistants and chatbots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V2H8" /><path d="M15 11v2" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" /><path d="M9 11v2" /></svg><span aria-hidden="true">Assistants and chatbots</span></button>
+    </nav>
+    <button type="button" class="d-back" id="d-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span data-for="tower">Back to the skyline</span><span data-for="room">Leave the room</span></button>
+    <div class="d-tower" id="d-tower">
+      <div class="d-floors" id="d-floors"></div>
+      <div class="d-card">
+        <div class="d-pic" id="d-pic"></div>
+        <h2 id="d-title"></h2>
+        <p id="d-text"></p>
+        <div class="d-row"><button type="button" class="btn" id="d-enter">Enter the room</button><button type="button" class="more" id="d-talk">Discuss this</button><a class="btn" id="d-book" href="/cinematic/contact/">Book the coffee</a></div>
+        <p class="d-hint">Drag the tower to turn it</p>
       </div>
     </div>
-    <video id="video" data-src="assets/hero-scrub.mp4" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
-    <div class="scrim" aria-hidden="true"></div>
-
-    <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="126" style="stroke-dashoffset:var(--ld,126)"/></svg>
-
-    <div class="band b1" data-range="0,0.12" data-fx="type">
-      <p class="kicker mono">GeorgeAI · AI automation studio · Germany</p>
-      <h1 class="split">Your business, running while you sleep.</h1>
-      <p class="lede">Phone, web and back office, handled by AI you can see working.</p>
-    </div>
-    <div class="band b2" data-range="0.14,0.30" data-fx="drift">
-      <h2 class="split">Every owner we meet is out of time.</h2>
-      <p class="lede">Saturday enquiries. Twice-typed invoices. Leads that go cold.</p>
-    </div>
-    <div class="band b3" data-range="0.34,0.48" data-fx="depth">
-      <h2 class="split">So we build the machine.</h2>
-    </div>
-    <div class="band b4" data-range="0.50,0.64" data-fx="grid">
-      <h2 class="split">n8n workflows. AI agents. Your tools, finally talking.</h2>
-      <p class="lede">Live in about two weeks.</p>
-    </div>
-    <div class="band b5" data-range="0.76,0.85" data-fx="punch">
-      <h2 class="split">Then it runs.</h2>
-      <p class="lede">Night shift included.</p>
-    </div>
-    <div class="band b6 settle" data-range="0.87,1" data-fx="rise">
-      <h2 class="split">Practical AI for the German Mittelstand.</h2>
-      <p class="lede">8+ years. 40+ projects. One person who picks up the phone.</p>
-      <div class="cta-row">
-        <a class="btn" href="#audit" data-audit>Get your free visibility audit</a>
-        <a class="btn btn-ghost" href="/pricing/">See packages</a>
+    <div class="d-room" id="d-room">
+      <div class="d-tools"><button type="button" id="d-scan" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg><span>LiDAR view</span></button><button type="button" id="d-sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg><span>Sound</span></button></div>
+      <div class="d-chat">
+        <h2 id="d-rtitle"></h2>
+        <div class="d-log" id="d-log" role="log" aria-live="polite"></div>
+        <div class="d-asks" id="d-asks" aria-label="Ask the agent"></div>
+        <form class="d-ask" id="d-ask" hidden><input name="q" maxlength="300" aria-label="Your question" placeholder="Your question" autocomplete="off"><button class="btn" type="submit">Send</button></form>
+        <p class="d-hint" id="d-note" hidden>Answers are written by an AI and can be wrong. Please do not enter personal data. <a href="/cinematic/legal/#privacy">Privacy policy</a></p>
+        <p class="d-hint">Photorealistic skyline, rooms and guide are AI-generated.</p>
       </div>
     </div>
-
-    <div class="static-copy">
-      <p class="kicker mono">GeorgeAI · AI automation studio · Germany</p>
-      <h1>Your business, running while you sleep.</h1>
-      <p class="lede">Practical AI automation for German trades, clinics and service firms. Live in about two weeks.</p>
-      <a class="btn" href="#audit" data-audit>Get your free visibility audit</a>
-    </div>
-
-    <div class="cue mono" aria-hidden="true"><span>Scroll</span><i></i></div>
+    <div class="d-cut" aria-hidden="true"></div>
+  </div>
+  <div class="d-data" id="d-data" hidden>
+    <article data-id="avatars" data-shape="round"><h2>Avatars</h2><p>Video presenters made from text, for training, demos and onboarding.</p><ul><li data-room="i00"><b>Realistic video avatar</b> <span>You write the script, the presenter says it on camera.</span></li><li data-room="i01"><b>Multilingual lip-sync</b> <span>The same presenter, in sync in every language you need.</span></li><li data-room="i02"><b>Personalised videos</b> <span>A video message for each client, by name.</span></li><li data-room="i03"><b>Voice cloning</b> <span>Your brand's voice, used with the speaker's consent.</span></li></ul></article>
+    <article data-id="voice" data-shape="round"><h2>Voice agents</h2><p>Natural phone conversations, in real time.</p><ul><li data-room="i10"><b>Natural multilingual voice</b> <span>German included, for customers in the DACH region.</span></li><li data-room="i11"><b>Low latency</b> <span>Answers without the pauses that give a robot away.</span></li><li data-room="i12"><b>Phone integration</b> <span>Connects through SIP, Twilio or Vapi.</span></li><li data-room="i13"><b>Barge-in</b> <span>The caller can interrupt, and the agent listens.</span></li></ul></article>
+    <article data-id="seo" data-shape="box"><h2>AI in SEO</h2><p>Visibility in Google and in AI answers, tracked continuously.</p><ul><li data-room="i53"><b>Content generation</b> <span>Articles and pages written for search intent.</span></li><li data-room="i51"><b>Keyword clustering</b> <span>Topics grouped by meaning, with a clear page structure.</span></li><li data-room="i62"><b>Technical audit</b> <span>Schema, speed, meta and internal links, checked regularly.</span></li><li data-room="i60"><b>Rank tracking</b> <span>You get an alert when a page moves up or down.</span></li></ul></article>
+    <article data-id="automation" data-shape="box"><h2>Automation</h2><p>Workflows that connect your apps and take over repetitive work.</p><ul><li data-room="i12"><b>n8n and Make workflows</b> <span>Visible processes your team can follow.</span></li><li data-room="i63"><b>API integrations</b> <span>ERP, CRM, email and documents, connected to each other.</span></li><li data-room="i61"><b>Document processing</b> <span>Data from PDFs and invoices goes straight into your system.</span></li><li data-room="i11"><b>Retry and monitoring</b> <span>What fails is retried, and you hear about it at once.</span></li></ul></article>
+    <article data-id="software" data-shape="box"><h2>Software development</h2><p>Custom software, from internal portal to SaaS.</p><ul><li data-room="i53"><b>Django and HTMX apps</b> <span>Fast interfaces, rendered on the server.</span></li><li data-room="i63"><b>Multi-tenant SaaS</b> <span>Data isolated per client, subscriptions and onboarding.</span></li><li data-room="i12"><b>Integrations and webhooks</b> <span>Secure links to your automation platforms.</span></li><li data-room="i62"><b>Docker deployment</b> <span>Traefik, Cloudflare and separate test and production.</span></li></ul></article>
+    <article data-id="calls" data-shape="box"><h2>Call agents</h2><p>They answer and call for you, then hand over only what matters.</p><ul><li data-room="i50"><b>Calls answered 24/7</b> <span>The phone is picked up at night and at weekends too.</span></li><li data-room="i51"><b>Lead qualification</b> <span>Asks the right questions and routes the call.</span></li><li data-room="i52"><b>Automatic booking</b> <span>The appointment lands in your calendar.</span></li><li data-room="i53"><b>Handover to a person</b> <span>When you are needed, the call reaches you.</span></li></ul></article>
+    <article data-id="machine-learning" data-shape="box"><h2>Machine learning</h2><p>Models trained on your data, for better decisions.</p><ul><li data-room="i60"><b>Predictive models</b> <span>Demand, churn, risk and maintenance, estimated from your history.</span></li><li data-room="i61"><b>Document classification</b> <span>Each document finds the right folder by itself.</span></li><li data-room="i62"><b>Fine-tuning</b> <span>A model tuned to your language and your cases.</span></li><li data-room="i63"><b>Data pipeline</b> <span>From ingestion and training to evaluation and delivery.</span></li></ul></article>
+    <article data-id="leads" data-shape="box"><h2>Lead gen and CRM</h2><p>Prospects found, completed and put in order.</p><ul><li data-room="i51"><b>Lead lists</b> <span>Lists built on your ideal customer profile.</span></li><li data-room="i61"><b>Data enrichment</b> <span>Company, role and contact details, filled in automatically.</span></li><li data-room="i63"><b>CRM sync</b> <span>No duplicates and no manual copying.</span></li><li data-room="i60"><b>Automatic scoring</b> <span>Your team starts with the most interested.</span></li></ul></article>
+    <article data-id="assistants" data-shape="box"><h2>Assistants and chatbots</h2><p>They answer from your company's documents and processes.</p><ul><li data-room="i50"><b>Company data assistant</b> <span>Answers from your own documents.</span></li><li data-room="i61"><b>RAG and search</b> <span>Finds the right passage and shows the source.</span></li><li data-room="i13"><b>Multi-channel</b> <span>On your site, in WhatsApp, by email and in-house.</span></li><li data-room="i63"><b>Data protection</b> <span>Designed around GDPR requirements from the start.</span></li></ul></article>
+    <article data-id="coffee"><h2>Let's have a coffee</h2><p>Half an hour about what eats your time, and an honest answer on whether an agent can help.</p></article>
+    <p data-s="hello">Welcome! I am this floor's agent, an avatar made with artificial intelligence. Ask me what we do here, how long it takes or how to start. I answer right away.</p>
+    <p data-s="what">What happens here?</p>
   </div>
 </section>

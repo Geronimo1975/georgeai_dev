@@ -64,9 +64,11 @@ IDN_DIR="$PROJECT_DIR/idn"
 # ---------------------------------------------------------------------------
 apply_assets() {
   local f copied=""
-  for f in auth.js audit.js analytics.js; do
+  for f in auth.js audit.js analytics.js avatar.js; do
     [ -f "$ASSETS_DIR/$f" ] && { cp "$ASSETS_DIR/$f" "$SITE_DIR/$f"; copied="$copied $f"; }
   done
+  # the avatar's picture and video (used by avatar.js)
+  [ -d "$ASSETS_DIR/avatar" ] && { mkdir -p "$SITE_DIR/avatar"; cp -R "$ASSETS_DIR/avatar"/. "$SITE_DIR/avatar"/; }
   [ -n "$copied" ] && ok "frontend assets:$copied"
 }
 
@@ -903,7 +905,8 @@ ok "deploy config synced"
 # production env lives at deploy/backend.env and is never in this repo.
 rsync -az --delete -e ssh \
   --exclude '.venv/' --exclude '__pycache__/' --exclude '*.pyc' \
-  --exclude '.env' --exclude 'logs/' --exclude 'staticfiles/' \
+  --exclude '.env' --exclude '.dev-credentials' --exclude 'db.sqlite3' --exclude '.DS_Store' \
+  --exclude 'logs/' --exclude 'staticfiles/' \
   "$PROJECT_DIR/backend/" "$SSH_HOST:$REMOTE_DIR/backend/"
 ok "backend source synced"
 

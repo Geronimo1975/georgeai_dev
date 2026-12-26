@@ -1,0 +1,65 @@
+/* Service pages, blog and pricing: the parts style.css does not cover. Tokens and rules: STANDARD.md */
+.page-head.low{padding-bottom:clamp(150px,15vw,240px)}
+.page-head.low h1{font-size:clamp(2.2rem,4.6vw,4.4rem);max-width:24ch}
+.crumbs{margin-bottom:14px;color:#dfe6f5;font-size:1rem}.crumbs a{color:var(--glow);text-decoration:none}.crumbs a:hover{text-decoration:underline;text-underline-offset:4px}
+.page-head .cta-row{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.content{max-width:var(--wrap);margin:0 auto;padding:var(--sec) var(--pad)}
+.content+.content,.svcs.flush{padding-top:0}
+.content h2{margin-bottom:22px}
+.content a:not(.btn):not(.post):not(.router-card):not(.buy){color:var(--glow);text-underline-offset:4px}
+.panel{background:linear-gradient(180deg,#0e1f45,var(--card) 70%);border:1px solid var(--card-border);border-radius:var(--radius);padding:26px}
+
+/* one service */
+.svc-page{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,4fr);gap:clamp(32px,5vw,80px);align-items:start}
+.svc-page .intro{font-size:clamp(1.1rem,1.5vw,1.35rem);line-height:1.6;margin:0 0 44px;max-width:60ch}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{padding:14px 0 14px 26px;position:relative;border-top:1px solid var(--hairline);color:var(--body)}
+.checks li::before{content:"";position:absolute;left:2px;top:23px;width:8px;height:8px;border-radius:2px;background:var(--glow);box-shadow:0 0 10px var(--glow-muted)}
+.aside{position:sticky;top:130px;display:grid;gap:22px}
+.aside h3{font-size:1rem;color:var(--glow);font-weight:600;margin-bottom:8px}.aside .outcome{font-size:1.25rem;line-height:1.45;color:var(--ink);font-weight:600}
+.stack{display:flex;flex-wrap:wrap;gap:8px}.stack span{padding:6px 12px;border:1px solid var(--card-border);border-radius:999px;font-size:.95rem;color:var(--body)}
+.steps-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s}
+.steps-row>*{counter-increment:s}.steps-row>*::before{content:counter(s,decimal-leading-zero);display:block;color:var(--glow);font-weight:600;margin-bottom:10px}
+.steps-row strong{display:block;color:var(--ink);font-size:1.2rem;margin-bottom:8px}.steps-row p{font-size:1rem}
+
+/* blog */
+.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.post{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--body);transition:border-color .3s}.post:hover{border-color:var(--glow-deep)}
+.post time{color:var(--glow);font-weight:600}.post h2{font-size:clamp(1.4rem,2vw,1.8rem);line-height:1.2;margin:0}.post i{font-style:normal;color:var(--accent);font-weight:600;margin-top:auto;padding-top:8px}
+.article{max-width:calc(74ch + 2*var(--pad));font-size:1.125rem;line-height:1.75}
+.article>p,.article li{color:var(--body)}.article p{margin:0 0 20px}.article .lead{font-size:1.3rem;line-height:1.6;color:var(--ink)}
+.article h2{font-size:clamp(1.6rem,2.6vw,2.3rem);line-height:1.18;margin:52px 0 16px}.article h3{font-size:1.25rem;line-height:1.35;margin:30px 0 8px}
+.article ul,.article ol{padding-inline-start:1.3em;margin:0 0 22px}.article li{margin-bottom:9px}.article li::marker{color:var(--glow)}
+.article strong{color:var(--ink)}
+.article code{font-family:var(--code);font-size:.88em;background:var(--card);border:1px solid var(--card-border);border-radius:6px;padding:2px 6px}
+.article table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;margin:0 0 24px}.article th,.article td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--hairline)}.article th{color:var(--ink)}
+.takeaways{background:linear-gradient(180deg,#0e1f45,var(--card) 70%);border:1px solid var(--card-border);border-radius:var(--radius);padding:24px 28px;margin:30px 0}.takeaways ul{margin:12px 0 0}
+.from-practice{border-inline-start:3px solid var(--glow);padding-inline-start:18px;color:var(--ink)}
+/* in-article conversion card (end of each blog post). Same card primitive as .takeaways/.panel;
+   a full accent border (same mechanism as .card.featured) marks it as the action, not a note. */
+.cta{background:linear-gradient(180deg,#0e1f45,var(--card) 70%);border:1px solid var(--accent);border-radius:var(--radius);padding:28px 30px;margin:48px 0 0}
+.article .cta h2{font-size:1.5rem;line-height:1.25;margin:0 0 12px;color:var(--ink)}
+.article .cta p{margin:0}
+
+/* pricing */
+[id]{scroll-margin-top:120px}
+.router-grid,.products{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}#monthly .products{grid-template-columns:repeat(4,1fr)}
+.router-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--body);transition:border-color .3s}.router-card:hover{border-color:var(--glow-deep)}
+.router-card strong{font-size:1.35rem;color:var(--ink)}.router-card em{font-style:normal;color:var(--accent);font-weight:600;margin-top:auto;padding-top:10px}
+.band-head{margin-bottom:34px}.band-head h2{margin-bottom:12px}.band-head p{max-width:62ch}
+.card{display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#0e1f45,var(--card) 70%);border:1px solid var(--card-border);border-radius:var(--radius);padding:26px;position:relative}
+.card.featured{border-color:var(--glow)}
+.badge{position:absolute;top:-14px;inset-inline-start:22px;background:var(--glow);color:var(--btn-label);font-weight:700;font-size:.9rem;line-height:1;padding:7px 12px;border-radius:999px}
+.card h3{font-size:1.4rem;line-height:1.2}.price{color:var(--body)}.price b{font-size:2.1rem;color:var(--ink);letter-spacing:-.03em}.price span{color:var(--muted)!important}
+.first,.deliv,.aud{font-size:1rem;color:var(--muted)}.first b{color:var(--ink)}.promise{color:var(--body)}.deliv{color:var(--glow)}
+.incl{list-style:none;margin:0;padding:0;flex:1}.incl li{padding:9px 0 9px 20px;position:relative;font-size:1rem;line-height:1.5;color:var(--body);border-top:1px solid var(--hairline)}
+.incl li::before{content:"";position:absolute;left:0;top:18px;width:7px;height:7px;border-radius:2px;background:var(--glow)}
+a.buy{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;background:var(--accent);color:var(--btn-label);font-weight:700;text-decoration:none;text-align:center;padding:10px 16px;transition:background .2s}a.buy:hover{background:var(--accent-hover)}
+a.buy:focus-visible,.router-card:focus-visible,.post:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.aud{min-height:3em}
+.trust-box{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px 40px;align-items:baseline}.trust-box small{font-size:clamp(1.5rem,2.4vw,2.2rem);font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.13}.trust-box p{font-size:1.2rem;line-height:1.6}
+.legal-note{font-size:1rem;color:var(--muted);max-width:90ch}
+@media (max-width:1180px){#monthly .products{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.svc-page,.trust-box{grid-template-columns:1fr}.aside{position:static}.router-grid,.products{grid-template-columns:1fr}.card.featured{margin-top:8px}}
+@media (max-width:640px){#monthly .products{grid-template-columns:1fr}}
+.svc-group h2{font-size:1.25rem;line-height:1.3;letter-spacing:-.02em;margin-bottom:10px}

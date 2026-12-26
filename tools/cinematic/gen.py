@@ -1,8 +1,11 @@
 # Generates the 5 pages of /cinematic/ from shared fragments. Not shipped.
 import os, re, json
+from pathlib import Path
 from merge_frag import TOPBAR, MARQ, HOW, WORK4, WORK_HEAD, SVCGRID, FAQ, FAQ_LD, NEWSLETTER, LEGAL_BODY
 FRAG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frag')
-OUT = '/Users/Geronimo/Projects/georgeai_dev/pages/cinematic'
+# Repo root is two levels up from tools/cinematic/, so these run from any clone, not just the author's.
+REPO = Path(__file__).resolve().parents[2]
+OUT = str(REPO / 'pages' / 'cinematic')
 BASE = '/cinematic/'
 # Cookie-consent banner. Text nodes here are translated by translate.py via the
 # de/fr/ro/ar dictionaries; the consent.js src is left as-is on language pages.
@@ -151,7 +154,7 @@ def fix(html):
 pages = {}
 # ---- HOME
 home = frag('hero') + SAND + frag('stats') + MARQ + HOW + SVCGRID + WORK4 + FAQ + FAQ_LD + cta_strip('Find out what AI can automate in your business. Free.', 'Enter your website. In a few minutes you get a report: where you lose enquiries, what AI could handle, and what it would cost. No call required.')
-pages['index.html'] = head('GeorgeAI: Your business, running while you sleep', 'Practical AI automation for German trades, clinics and service firms. n8n workflows, AI agents, AI visibility and web systems. Live in about two weeks. Free visibility audit.', '', extra_js=f'<script src="{BASE}globe.js?v=6" defer></script>\n') + nav(None) + fix(home) + '\n</main>\n\n' + footer()
+pages['index.html'] = head('GeorgeAI: Your business, running while you sleep', 'Practical AI automation for German trades, clinics and service firms. n8n workflows, AI agents, AI visibility and web systems. Live in about two weeks. Free visibility audit.', '', extra_js=f'<link rel="stylesheet" href="{BASE}assets/district/district.css?v=7">\n<script src="{BASE}assets/district/district.js?v=12" defer></script>\n') + nav(None) + fix(home) + '\n</main>\n\n' + footer()
 
 # ---- SERVICES
 pil = frag('pillars').replace('<article class="pillar reveal" data-tilt>', '<article class="pillar reveal" data-tilt id="automation">', 1)
@@ -290,7 +293,7 @@ jv = OPS + SAND_SUB + f'''
   <div class="stack" aria-label="Technology"><span>Claude</span><span>OpenAI</span><span>n8n</span><span>Python</span><span>ElevenLabs</span><span>Home Assistant</span><span>KNX / DALI</span><span>Ollama (local)</span></div>
 </section>
 ''' + cta_strip('Want this answering your phone?', 'The 24/7 phone package puts this assistant on your line in about two weeks. The free audit tells you what else it could take over.', 'Get your free visibility audit')
-pages['assistant/index.html'] = head('Assistant: Jarvis-style AI for your business | GeorgeAI', 'Try a Jarvis-style AI assistant in your browser: voice and text commands that switch devices, book meetings and report status. Built with n8n for real businesses.', 'assistant/', extra_js=f'<script src="{BASE}globe.js?v=6" defer></script>\n<script src="{BASE}jarvis.js?v=6" defer></script>\n') + nav('assistant/') + fix(jv) + '\n</main>\n\n' + footer()
+pages['assistant/index.html'] = head('Assistant: Jarvis-style AI for your business | GeorgeAI', 'Try a Jarvis-style AI assistant in your browser: voice and text commands that switch devices, book meetings and report status. Built with n8n for real businesses.', 'assistant/', extra_js=f'<script src="{BASE}globe.js?v=6" defer></script>\n<script src="{BASE}jarvis.js?v=7" defer></script>\n') + nav('assistant/') + fix(jv) + '\n</main>\n\n' + footer()
 
 # ---- N8N: live HUD from the georgeai-stats webhook + simulated workflow canvas (n8nflow.js)
 N8N = f"""<!-- ===================== OPS ROOM ===================== -->
@@ -357,7 +360,7 @@ N8N = f"""<!-- ===================== OPS ROOM ===================== -->
 pages['n8n/index.html'] = head('n8n Automation: live workflows for your business | GeorgeAI', 'See real n8n statistics from our server and watch a workflow run: lead intake, Stripe orders, missed-call booking and inbox triage. Self-hosted in Germany.', 'n8n/', extra_js=f'<script src="{BASE}globe.js?v=6" defer></script>\n<script src="{BASE}n8nflow.js?v=6" defer></script>\n') + nav('n8n/') + fix(N8N) + '\n</main>\n\n' + footer()
 
 # ---- PRICING: cards parsed from the live pricing page so prices and Stripe links have one source of truth
-SRC = open('/Users/Geronimo/Projects/georgeai_dev/pages/pricing/index.html', encoding='utf-8').read()
+SRC = open(REPO / 'pages' / 'pricing' / 'index.html', encoding='utf-8').read()
 def cards(section_id):
     sec = SRC[SRC.index(f'id="{section_id}"'):]; sec = sec[:sec.index('</section>')]
     out = []
@@ -414,7 +417,7 @@ lg = page_head('Legal', 'Imprint, privacy, terms, cookies.', 'The legal document
 pages['legal/index.html'] = head('Legal: Imprint, Privacy, Terms, Cookies | GeorgeAI', 'Impressum, Datenschutzerklaerung, AGB and cookie policy for georgeai.dev in EN, DE, FR, RO and AR.', 'legal/', extra_js=f'<script src="/legal-data.js" defer></script>\n<script src="{BASE}legal.js?v=6" defer></script>\n') + nav(None) + fix(lg) + '\n</main>\n\n' + footer()
 
 # ---- CONFIGURATOR: services from georgeai_services.json, rules from its configurator block
-_cfg = json.load(open('/Users/Geronimo/Projects/georgeai_dev/georgeai_services.json'))
+_cfg = json.load(open(REPO / 'georgeai_services.json', encoding='utf-8'))
 _svcs, _conf = _cfg['services'], _cfg['configurator']
 _grp = {}
 for _x in _svcs: _grp.setdefault(_x.get('group') or _x.get('category'), []).append(_x)

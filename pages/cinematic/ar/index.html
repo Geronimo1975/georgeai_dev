@@ -27,7 +27,8 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm" crossorigin="anonymous" defer></script>
 <script src="/cinematic/script.js?v=6" defer></script>
-<script src="/cinematic/globe.js?v=6" defer></script>
+<link rel="stylesheet" href="/cinematic/assets/district/district.css?v=7">
+<script src="/cinematic/assets/district/district.js?v=12" defer></script>
 </head>
 <body data-lang="ar" data-page="home">
 <a class="skip" href="#main">الانتقال إلى المحتوى</a>
@@ -58,63 +59,65 @@
 </div>
 
 <main id="main" tabindex="-1">
-<!-- ===================== HERO ===================== -->
-<section class="hero" id="hero" aria-label="مقدمة">
-  <div class="stage" id="stage">
-    <div class="boot" aria-hidden="true"><i></i><span class="mono">جارٍ التهيئة · GeorgeAI</span></div>
-    <div class="poster" aria-hidden="true">
-            <div class="beam beam-a"></div>
-      <div class="beam beam-b"></div>
-      <div class="still"><img src="/cinematic/assets/hero-still.jpg" alt="" width="1920" height="1072" fetchpriority="high"></div>
-            <div class="particles"></div>
-      <div class="holos">
-        <div class="holo h1" data-depth="1.2"><p class="mono">مسار الاستفسارات</p><svg viewBox="0 0 120 44"><g class="bars"><rect x="2" y="30" width="8" height="14"/><rect x="14" y="24" width="8" height="20"/><rect x="26" y="28" width="8" height="16"/><rect x="38" y="18" width="8" height="26"/><rect x="50" y="20" width="8" height="24"/><rect x="62" y="10" width="8" height="34"/><rect x="74" y="14" width="8" height="30"/><rect x="86" y="6" width="8" height="38"/><rect x="98" y="8" width="8" height="36"/><rect x="110" y="2" width="8" height="42" class="hot"/></g></svg><b>+38%</b><small>حُجزت هذا الشهر</small></div>
-        <div class="holo h5" data-depth="0.7"><p class="mono">الأنظمة</p><b><span class="dot"></span>متصل</b><small>12 / 12 خدمة · استجابة 1,8 ث</small></div>
-        <div class="holo h6" data-depth="1"><p class="mono">اللغات</p><div class="chips-h"><span>EN</span><span>DE</span><span>FR</span><span>RO</span></div><small>دائمًا بلغة المتصل</small></div>
+<!-- ===================== HERO: the agent district ===================== -->
+<!-- Behaviour: assets/district/district.js. Look: assets/district/district.css. Copy in other languages: district_i18n.py.
+     data-endpoint: receives a POST with room, level, lang, question; must return JSON with "answer". While it is empty the free-text field stays hidden. The agent itself: agent/README.md. -->
+<section class="hero district" id="hero" aria-label="مقدمة" data-endpoint="/api/agent">
+  <div class="stage d-stage" id="stage">
+    <div class="d-view" id="d-view"><img src="/cinematic/assets/district/poster.webp?v=3" alt="تسعة أبراج على الواجهة البحرية وقت الغسق" width="3000" height="1000" fetchpriority="high"></div>
+    <div class="d-shade" aria-hidden="true"></div>
+    <div class="d-copy" id="d-copy">
+      <h1>كل برج هو وكيل ذكي يعمل من أجلك.</h1>
+      <p>اختر برجًا واصعد بين الطوابق لترى ما يحدث في الداخل.</p>
+    </div>
+    <nav class="d-icons" id="d-icons" aria-label="أبراج الوكلاء">
+      <button type="button" data-i="0" aria-label="الشخصيات الرقمية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><path d="M9 9h.01" /><path d="M15 9h.01" /></svg><span aria-hidden="true">الشخصيات الرقمية</span></button>
+      <button type="button" data-i="1" aria-label="الوكلاء الصوتيون"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg><span aria-hidden="true">الوكلاء الصوتيون</span></button>
+      <button type="button" data-i="2" aria-label="الذكاء الاصطناعي في SEO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><span aria-hidden="true">الذكاء الاصطناعي في SEO</span></button>
+      <button type="button" data-i="3" aria-label="الأتمتة"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.8 16.8c.45 0 .6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4H9c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c.45 0 .6-.15.6-.6s-.15-.6-.6-.6h-1.2c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H15c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H7.8c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H.6c-.45 0-.6.15-.6.6s.15.6.6.6h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6"/></svg><span aria-hidden="true">الأتمتة</span></button>
+      <button type="button" data-i="4" aria-label="تطوير البرمجيات"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></svg><span aria-hidden="true">تطوير البرمجيات</span></button>
+      <button type="button" data-i="5" aria-label="وكلاء المكالمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9" /><path d="M13 6a5 5 0 0 1 5 5" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg><span aria-hidden="true">وكلاء المكالمات</span></button>
+      <button type="button" data-i="6" aria-label="تعلّم الآلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13h4" /><path d="M12 18h6a2 2 0 0 1 2 2v1" /><path d="M12 8h8" /><path d="M12 9a4.17 4.17 0 0 1-3 4" /><path d="M16 8V5a2 2 0 0 1 2-2" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /><path d="M6.294 6.294A3 3 0 1 1 12 5v13a4 4 0 1 1-7.967-.518" /><circle cx="16" cy="13" r=".5" fill="currentColor" /><circle cx="18" cy="3" r=".5" fill="currentColor" /><circle cx="20" cy="21" r=".5" fill="currentColor" /><circle cx="20" cy="8" r=".5" fill="currentColor" /></svg><span aria-hidden="true">تعلّم الآلة</span></button>
+      <button type="button" data-i="7" aria-label="توليد العملاء وCRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg><span aria-hidden="true">توليد العملاء وCRM</span></button>
+      <button type="button" data-i="8" aria-label="المساعدون وروبوتات الدردشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V2H8" /><path d="M15 11v2" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" /><path d="M9 11v2" /></svg><span aria-hidden="true">المساعدون وروبوتات الدردشة</span></button>
+    </nav>
+    <button type="button" class="d-back" id="d-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span data-for="tower">العودة إلى الأفق</span><span data-for="room">غادر الغرفة</span></button>
+    <div class="d-tower" id="d-tower">
+      <div class="d-floors" id="d-floors"></div>
+      <div class="d-card">
+        <div class="d-pic" id="d-pic"></div>
+        <h2 id="d-title"></h2>
+        <p id="d-text"></p>
+        <div class="d-row"><button type="button" class="btn" id="d-enter">ادخل الغرفة</button><button type="button" class="more" id="d-talk">لنتحدث عن هذا</button><a class="btn" id="d-book" href="/cinematic/ar/contact/">احجز موعد القهوة</a></div>
+        <p class="d-hint">اسحب البرج لتدويره</p>
       </div>
     </div>
-    <video id="video" data-src="/cinematic/assets/hero-scrub.mp4" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
-    <div class="scrim" aria-hidden="true"></div>
-
-    <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="126" style="stroke-dashoffset:var(--ld,126)"/></svg>
-
-    <div class="band b1" data-range="0,0.12" data-fx="type">
-      <p class="kicker mono">GeorgeAI · استوديو أتمتة بالذكاء الاصطناعي · ألمانيا</p>
-      <h1 class="split">أعمالك تعمل وأنت نائم.</h1>
-      <p class="lede">الهاتف والويب والمكتب الخلفي، يديرها ذكاء اصطناعي تراه يعمل.</p>
-    </div>
-    <div class="band b2" data-range="0.14,0.30" data-fx="drift">
-      <h2 class="split">كل صاحب عمل نقابله لا يملك وقتًا.</h2>
-      <p class="lede">استفسارات يوم السبت. فواتير تُكتب مرتين. فرص تبرد.</p>
-    </div>
-    <div class="band b3" data-range="0.34,0.48" data-fx="depth">
-      <h2 class="split">لذا نبني الآلة.</h2>
-    </div>
-    <div class="band b4" data-range="0.50,0.64" data-fx="grid">
-      <h2 class="split">سير عمل n8n. وكلاء ذكاء اصطناعي. أدواتك تتحدث أخيرًا.</h2>
-      <p class="lede">يعمل خلال أسبوعين تقريبًا.</p>
-    </div>
-    <div class="band b5" data-range="0.76,0.85" data-fx="punch">
-      <h2 class="split">ثم يعمل وحده.</h2>
-      <p class="lede">الوردية الليلية مشمولة.</p>
-    </div>
-    <div class="band b6 settle" data-range="0.87,1" data-fx="rise">
-      <h2 class="split">ذكاء اصطناعي عملي للشركات الألمانية المتوسطة.</h2>
-      <p class="lede">أكثر من 8 سنوات. أكثر من 40 مشروعًا. شخص واحد يرد على الهاتف.</p>
-      <div class="cta-row">
-        <a class="btn" href="/cinematic/ar/contact/" data-audit>احصل على تدقيق الظهور المجاني</a>
-        <a class="btn btn-ghost" href="/cinematic/ar/pricing/">عرض الباقات</a>
+    <div class="d-room" id="d-room">
+      <div class="d-tools"><button type="button" id="d-scan" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg><span>عرض ليدار</span></button><button type="button" id="d-sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg><span>الصوت</span></button></div>
+      <div class="d-chat">
+        <h2 id="d-rtitle"></h2>
+        <div class="d-log" id="d-log" role="log" aria-live="polite"></div>
+        <div class="d-asks" id="d-asks" aria-label="اسأل الوكيل"></div>
+        <form class="d-ask" id="d-ask" hidden><input name="q" maxlength="300" aria-label="سؤالك" placeholder="سؤالك" autocomplete="off"><button class="btn" type="submit">إرسال</button></form>
+        <p class="d-hint" id="d-note" hidden>يكتب الذكاء الاصطناعي هذه الإجابات وقد تحتوي على أخطاء. يُرجى عدم إدخال بيانات شخصية. <a href="/cinematic/ar/legal/#privacy">سياسة الخصوصية</a></p>
+        <p class="d-hint">الأفق والغرف والمرشد مُنشأة بالذكاء الاصطناعي.</p>
       </div>
     </div>
-
-    <div class="static-copy">
-      <p class="kicker mono">GeorgeAI · استوديو أتمتة بالذكاء الاصطناعي · ألمانيا</p>
-      <h1>أعمالك تعمل وأنت نائم.</h1>
-      <p class="lede">أتمتة عملية بالذكاء الاصطناعي للحرفيين والعيادات وشركات الخدمات في ألمانيا. تعمل خلال أسبوعين تقريبًا.</p>
-      <a class="btn" href="/cinematic/ar/contact/" data-audit>احصل على تدقيق الظهور المجاني</a>
-    </div>
-
-    <div class="cue mono" aria-hidden="true"><span>مرّر</span><i></i></div>
+    <div class="d-cut" aria-hidden="true"></div>
+  </div>
+  <div class="d-data" id="d-data" hidden>
+    <article data-id="avatars" data-shape="round"><h2>الشخصيات الرقمية</h2><p>مقدّمو فيديو يُنشَؤون من النص، للتدريب والعروض وتهيئة الموظفين.</p><ul><li data-room="i00"><b>شخصية فيديو واقعية</b> <span>تكتب النص، ويقوله المقدّم أمام الكاميرا.</span></li><li data-room="i01"><b>مزامنة الشفاه بعدة لغات</b> <span>المقدّم نفسه، متزامنًا في كل لغة تحتاجها.</span></li><li data-room="i02"><b>فيديوهات مخصّصة</b> <span>رسالة فيديو لكل عميل باسمه.</span></li><li data-room="i03"><b>استنساخ الصوت</b> <span>صوت علامتك التجارية، بموافقة صاحب الصوت.</span></li></ul></article>
+    <article data-id="voice" data-shape="round"><h2>الوكلاء الصوتيون</h2><p>محادثات هاتفية طبيعية في الوقت الفعلي.</p><ul><li data-room="i10"><b>صوت طبيعي متعدد اللغات</b> <span>بما في ذلك الألمانية، لعملاء منطقة DACH.</span></li><li data-room="i11"><b>زمن استجابة منخفض</b> <span>يجيب دون الوقفات التي تكشف الروبوت.</span></li><li data-room="i12"><b>التكامل مع الهاتف</b> <span>يتصل عبر SIP أو Twilio أو Vapi.</span></li><li data-room="i13"><b>المقاطعة الطبيعية</b> <span>يمكن للمتصل أن يقاطع، والوكيل ينصت.</span></li></ul></article>
+    <article data-id="seo" data-shape="box"><h2>الذكاء الاصطناعي في SEO</h2><p>الظهور في Google وفي إجابات الذكاء الاصطناعي، بمتابعة مستمرة.</p><ul><li data-room="i53"><b>إنشاء المحتوى</b> <span>مقالات وصفحات مكتوبة وفق نية البحث.</span></li><li data-room="i51"><b>تجميع الكلمات المفتاحية</b> <span>مواضيع مجمّعة حسب المعنى، ببنية صفحات واضحة.</span></li><li data-room="i62"><b>تدقيق تقني</b> <span>المخططات والسرعة والبيانات الوصفية والروابط الداخلية، بفحص دوري.</span></li><li data-room="i60"><b>تتبّع الترتيب</b> <span>يصلك تنبيه عند صعود صفحة أو هبوطها.</span></li></ul></article>
+    <article data-id="automation" data-shape="box"><h2>الأتمتة</h2><p>مسارات عمل تربط تطبيقاتك وتتولى المهام المتكررة.</p><ul><li data-room="i12"><b>مسارات عمل n8n وMake</b> <span>عمليات مرئية يستطيع فريقك متابعتها.</span></li><li data-room="i63"><b>تكاملات API</b> <span>ERP وCRM والبريد والمستندات، متصلة ببعضها.</span></li><li data-room="i61"><b>معالجة المستندات</b> <span>بيانات ملفات PDF والفواتير تدخل نظامك مباشرة.</span></li><li data-room="i11"><b>إعادة المحاولة والمراقبة</b> <span>ما يفشل يُعاد تنفيذه، وتعلم به فورًا.</span></li></ul></article>
+    <article data-id="software" data-shape="box"><h2>تطوير البرمجيات</h2><p>برمجيات مخصّصة، من البوابة الداخلية إلى SaaS.</p><ul><li data-room="i53"><b>تطبيقات Django وHTMX</b> <span>واجهات سريعة تُعرض من الخادم.</span></li><li data-room="i63"><b>SaaS متعدد المستأجرين</b> <span>بيانات معزولة لكل عميل، واشتراكات وتهيئة.</span></li><li data-room="i12"><b>التكاملات وWebhooks</b> <span>روابط آمنة مع منصات الأتمتة لديك.</span></li><li data-room="i62"><b>النشر عبر Docker</b> <span>Traefik وCloudflare وبيئتان منفصلتان للاختبار والإنتاج.</span></li></ul></article>
+    <article data-id="calls" data-shape="box"><h2>وكلاء المكالمات</h2><p>يردّون ويتصلون نيابة عنك، ثم يسلّمونك المهم فقط.</p><ul><li data-room="i50"><b>الرد على المكالمات 24/7</b> <span>يُرد على الهاتف ليلًا وفي عطلة نهاية الأسبوع أيضًا.</span></li><li data-room="i51"><b>تأهيل العملاء المحتملين</b> <span>يطرح الأسئلة المناسبة ويوجّه المكالمة.</span></li><li data-room="i52"><b>حجز تلقائي</b> <span>يصل الموعد مباشرة إلى تقويمك.</span></li><li data-room="i53"><b>التحويل إلى شخص</b> <span>عندما تكون الحاجة إليك، تصلك المكالمة.</span></li></ul></article>
+    <article data-id="machine-learning" data-shape="box"><h2>تعلّم الآلة</h2><p>نماذج مدرّبة على بياناتك، لقرارات أفضل.</p><ul><li data-room="i60"><b>نماذج تنبؤية</b> <span>الطلب وفقدان العملاء والمخاطر والصيانة، مقدّرة من سجلك.</span></li><li data-room="i61"><b>تصنيف المستندات</b> <span>كل مستند يصل بنفسه إلى المجلد الصحيح.</span></li><li data-room="i62"><b>الضبط الدقيق</b> <span>نموذج مضبوط على لغتك وحالاتك.</span></li><li data-room="i63"><b>خط معالجة البيانات</b> <span>من جمع البيانات والتدريب إلى التقييم والتسليم.</span></li></ul></article>
+    <article data-id="leads" data-shape="box"><h2>توليد العملاء وCRM</h2><p>عملاء محتملون تم إيجادهم واستكمالهم وترتيبهم.</p><ul><li data-room="i51"><b>قوائم العملاء المحتملين</b> <span>قوائم مبنية على ملف عميلك المثالي.</span></li><li data-room="i61"><b>إثراء البيانات</b> <span>الشركة والدور وبيانات الاتصال، تُستكمل تلقائيًا.</span></li><li data-room="i63"><b>مزامنة CRM</b> <span>بلا تكرار ولا نسخ يدوي.</span></li><li data-room="i60"><b>تقييم تلقائي</b> <span>يبدأ فريقك بالأكثر اهتمامًا.</span></li></ul></article>
+    <article data-id="assistants" data-shape="box"><h2>المساعدون وروبوتات الدردشة</h2><p>يجيبون من مستندات شركتك وعملياتها.</p><ul><li data-room="i50"><b>مساعد بيانات الشركة</b> <span>يجيب من مستنداتك الخاصة.</span></li><li data-room="i61"><b>RAG والبحث</b> <span>يجد المقطع المناسب ويعرض المصدر.</span></li><li data-room="i13"><b>قنوات متعددة</b> <span>على موقعك وفي WhatsApp وبالبريد وداخليًا.</span></li><li data-room="i63"><b>حماية البيانات</b> <span>مصمّم وفق متطلبات GDPR منذ البداية.</span></li></ul></article>
+    <article data-id="coffee"><h2>لنشرب القهوة معًا</h2><p>نصف ساعة نتحدث فيها عمّا يستهلك وقتك، وإجابة صادقة عمّا إذا كان الوكيل الذكي سيفيدك.</p></article>
+    <p data-s="hello">أهلًا بك! أنا وكيل هذا الطابق، شخصية رقمية أُنشئت بالذكاء الاصطناعي. اسألني عمّا نفعله هنا، أو كم يستغرق الأمر، أو كيف نبدأ. أجيبك فورًا.</p>
+    <p data-s="what">ماذا يحدث هنا؟</p>
   </div>
 </section>
 <svg class="sand" viewBox="0 0 100 3000" preserveAspectRatio="none" aria-hidden="true">

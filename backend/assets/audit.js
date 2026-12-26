@@ -70,48 +70,47 @@
     return out;
   }
 
-  var SERIF = '"Copernicus","Tiempos Headline",Georgia,"Times New Roman",serif';
-  var SANS = '"StyreneB",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+  var SANS = "'Plus Jakarta Sans',system-ui,-apple-system,sans-serif";
 
   // ---- styles ------------------------------------------------------------
   var css =
     "#ga-audit-fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:99990;display:flex;" +
-    "align-items:center;gap:8px;background:#cc785c;color:#fff;border:none;cursor:pointer;" +
+    "align-items:center;gap:8px;background:#fb5e31;color:#040b1f;border:none;cursor:pointer;" +
     "border-radius:9999px;padding:12px 20px;font:500 14px/1 " + SANS + ";" +
-    "box-shadow:0 6px 24px rgba(20,20,19,.25)}" +
-    "#ga-audit-fab:active{background:#a9583e}" +
-    "#ga-audit-overlay{position:fixed;inset:0;z-index:99995;background:rgba(20,20,19,.55);" +
+    "box-shadow:0 6px 24px rgba(2,7,22,.5)}" +
+    "#ga-audit-fab:active{background:#e04a1c}" +
+    "#ga-audit-overlay{position:fixed;inset:0;z-index:99995;background:rgba(2,7,22,.72);" +
     "display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}" +
-    "#ga-audit-modal{background:#faf9f5;border-radius:16px;padding:32px;max-width:440px;" +
+    "#ga-audit-modal{background:linear-gradient(180deg,#0e1f45,#0b1937 60%);border:1px solid #22345f;border-radius:16px;padding:32px;max-width:440px;" +
     "width:100%;max-height:92vh;overflow-y:auto;position:relative;" +
-    "font-family:" + SANS + ";color:#141413}" +
-    ".ga-audit-badge{display:inline-block;background:#cc785c;color:#fff;border-radius:9999px;" +
-    "padding:4px 12px;font:500 12px/1.4 " + SANS + ";letter-spacing:1.5px;text-transform:uppercase}" +
-    ".ga-audit-title{font:400 28px/1.2 " + SERIF + ";letter-spacing:-.3px;margin:14px 0 8px}" +
-    ".ga-audit-sub{font:400 14px/1.55 " + SANS + ";color:#3d3d3a;margin:0 0 20px}" +
+    "font-family:" + SANS + ";color:#fff}" +
+    ".ga-audit-badge{display:inline-block;color:#ffc47a;border-radius:0;" +
+    "padding:0;font:600 15px/1.4 " + SANS + "}" +
+    ".ga-audit-title{font:800 28px/1.2 " + SANS + ";letter-spacing:-.3px;margin:14px 0 8px}" +
+    ".ga-audit-sub{font:400 16px/1.55 " + SANS + ";color:#cdd6ea;margin:0 0 20px}" +
     ".ga-audit-close{position:absolute;top:14px;right:14px;width:36px;height:36px;" +
-    "border-radius:9999px;border:1px solid #e6dfd8;background:#faf9f5;color:#141413;" +
+    "border-radius:9999px;border:1px solid #22345f;background:#040b1f;color:#fff;" +
     "cursor:pointer;font:400 18px/1 " + SANS + "}" +
-    ".ga-audit-label{display:block;font:500 13px/1.4 " + SANS + ";color:#3d3d3a;" +
+    ".ga-audit-label{display:block;font:600 14px/1.4 " + SANS + ";color:#cdd6ea;" +
     "margin:0 0 4px}" +
     ".ga-audit-field{margin-bottom:14px}" +
     ".ga-audit-row{display:flex;gap:12px}.ga-audit-row .ga-audit-field{flex:1;min-width:0}" +
-    ".ga-audit-input{width:100%;box-sizing:border-box;height:40px;background:#fff;" +
-    "color:#141413;border:1px solid #e6dfd8;border-radius:8px;padding:10px 14px;" +
+    ".ga-audit-input{width:100%;box-sizing:border-box;height:44px;background:#040b1f;" +
+    "color:#fff;border:1px solid #34497d;border-radius:8px;padding:10px 14px;" +
     "font:400 15px/1.4 " + SANS + ";outline:none}" +
-    ".ga-audit-input:focus{border-color:#cc785c;box-shadow:0 0 0 3px rgba(204,120,92,.15)}" +
-    ".ga-audit-submit{width:100%;height:44px;border:none;border-radius:8px;background:#cc785c;" +
-    "color:#fff;font:500 15px/1 " + SANS + ";cursor:pointer;margin-top:6px}" +
-    ".ga-audit-submit:active{background:#a9583e}" +
-    ".ga-audit-submit[disabled]{background:#e6dfd8;color:#6c6a64;cursor:default}" +
+    ".ga-audit-input:focus{border-color:#ffc47a;box-shadow:0 0 0 3px rgba(255,196,122,.2)}" +
+    ".ga-audit-submit{width:100%;height:50px;border:none;border-radius:9999px;background:#fb5e31;" +
+    "color:#040b1f;font:700 16px/1 " + SANS + ";cursor:pointer;margin-top:10px}" +
+    ".ga-audit-submit:active{background:#e04a1c}" +
+    ".ga-audit-submit[disabled]{background:#22345f;color:#cdd6ea;cursor:default}" +
     ".ga-audit-msg{margin-top:12px;font:400 13px/1.5 " + SANS + ";border-radius:8px;" +
     "padding:10px 12px;display:none}" +
-    ".ga-audit-msg a{color:#cc785c}" +
-    ".ga-audit-fine{margin:14px 0 0;font:400 12px/1.5 " + SANS + ";color:#8e8b82;text-align:center}" +
+    ".ga-audit-msg a{color:#ffc47a}" +
+    ".ga-audit-fine{margin:14px 0 0;font:400 14px/1.5 " + SANS + ";color:#96a4c4;text-align:center}" +
     ".ga-audit-hp{position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;overflow:hidden}" +
     ".ga-audit-done{text-align:center;padding:24px 0}" +
-    ".ga-audit-done-mark{width:56px;height:56px;border-radius:9999px;background:#5db872;" +
-    "color:#fff;font:400 28px/56px " + SANS + ";margin:0 auto 16px}" +
+    ".ga-audit-done-mark{width:56px;height:56px;border-radius:9999px;background:#ffc47a;" +
+    "color:#040b1f;font:400 28px/56px " + SANS + ";margin:0 auto 16px}" +
     "@media (max-width:520px){.ga-audit-row{display:block}#ga-audit-modal{padding:24px}}";
 
   var style = document.createElement("style");
@@ -171,8 +170,8 @@
 
   function setMsg(box, text, isError, asHtml) {
     box.style.display = text ? "block" : "none";
-    box.style.background = isError ? "rgba(198,69,69,.08)" : "rgba(93,184,114,.12)";
-    box.style.color = isError ? "#c64545" : "#3d7a4a";
+    box.style.background = isError ? "rgba(255,107,107,.14)" : "rgba(255,196,122,.13)";
+    box.style.color = isError ? "#ffb3a7" : "#ffc47a";
     if (asHtml) {
       box.textContent = text + " ";
       var a = el("a", { href: "mailto:" + CONTACT, text: CONTACT });
@@ -324,10 +323,10 @@
     svg.setAttribute("aria-hidden", "true");
     var ring = document.createElementNS(NS, "circle");
     ring.setAttribute("cx", "8"); ring.setAttribute("cy", "8"); ring.setAttribute("r", "6.5");
-    ring.setAttribute("stroke", "#fff"); ring.setAttribute("stroke-width", "1.4");
+    ring.setAttribute("stroke", "#040b1f"); ring.setAttribute("stroke-width", "1.4");
     var dot = document.createElementNS(NS, "circle");
     dot.setAttribute("cx", "8"); dot.setAttribute("cy", "8"); dot.setAttribute("r", "2");
-    dot.setAttribute("fill", "#fff");
+    dot.setAttribute("fill", "#040b1f");
     svg.appendChild(ring);
     svg.appendChild(dot);
     fab.appendChild(svg);

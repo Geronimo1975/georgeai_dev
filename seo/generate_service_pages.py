@@ -30,66 +30,55 @@ from pathlib import Path
 BASE = "https://georgeai.dev"
 OG_IMAGE = f"{BASE}/assets/og-cover.jpg"
 EMAIL = "contact@georgeai.dev"
-PHONE = "+49 160 4155546"
-PHONE_HREF = "tel:+491604155546"
 
-# design tokens from DESIGN-claude.md
-CSS = """
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#faf9f5;color:#3d3d3a;font-family:Inter,system-ui,sans-serif;line-height:1.6}
-a{color:#c2410c}
-.wrap{max-width:840px;margin:0 auto;padding:0 24px}
-header.site{border-bottom:1px solid #e6dfd8;padding:18px 0}
-header.site .wrap{display:flex;align-items:center;justify-content:space-between}
-.wordmark{font-family:Newsreader,Georgia,serif;font-size:22px;color:#141413;text-decoration:none}
-.wordmark b{color:#c2410c;font-weight:500}
-nav.crumbs{font-family:'JetBrains Mono',monospace;font-size:12px;margin:28px 0 8px;color:#8e8b82}
-nav.crumbs a{color:#6c6a64;text-decoration:none}
-nav.crumbs a:hover{color:#c2410c}
-.cat{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:12px;color:#c2410c;border:1px solid #e6dfd8;border-radius:9999px;padding:4px 12px;margin:14px 0 10px}
-h1{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-size:35px;letter-spacing:-.02em;color:#141413;line-height:1.15;margin:6px 0 10px}
-.tagline{font-family:Inter,system-ui,sans-serif;font-size:18px;color:#6c6a64;margin-bottom:18px}
-.intro{font-size:17px;color:#252523;margin-bottom:34px;max-width:64ch}
-h2{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-size:22px;letter-spacing:-.02em;color:#141413;margin:34px 0 12px}
-ul.list{list-style:none;margin-bottom:8px}
-ul.list li{padding:9px 0 9px 26px;position:relative;border-bottom:1px solid #ebe6df}
-ul.list li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;background:#ff8300;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
-ol.steps{counter-reset:s;list-style:none}
-ol.steps li{counter-increment:s;padding:9px 0 9px 38px;position:relative;border-bottom:1px solid #ebe6df}
-ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:11px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#c2410c}
-.outcome{background:#181715;color:#faf9f5;border-radius:14px;padding:24px 26px;margin:36px 0;font-family:Newsreader,Georgia,serif;font-size:20px}
-.outcome small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:#a09d96;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
-.stack{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 30px}
-.stack span{font-family:'JetBrains Mono',monospace;font-size:12px;background:#f5f0e8;border:1px solid #e6dfd8;border-radius:8px;padding:5px 11px;color:#3d3d3a}
-.cta{background:#efe9de;border-radius:14px;padding:26px;margin:36px 0}
-.cta h2{margin-top:0}
-.cta .btn{display:inline-block;background:#ff8300;color:#141413;text-decoration:none;border-radius:9999px;padding:11px 22px;font-weight:600;margin:6px 12px 0 0}
-.cta .btn.alt{background:transparent;color:#141413;border:1px solid #ff8300}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:18px 0 40px}
-.card{background:#fff;border:1px solid #e6dfd8;border-radius:14px;padding:20px;text-decoration:none;display:block}
-.card:hover{border-color:#ff8300}
-.card h3{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-size:17px;letter-spacing:-.02em;color:#141413;margin-bottom:6px}
-.card p{font-size:14px;color:#6c6a64}
-.cathead{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8e8b82;margin:34px 0 4px}
-footer.site{border-top:1px solid #e6dfd8;margin-top:56px;padding:26px 0 40px;font-size:14px;color:#6c6a64}
-footer.site a{text-decoration:none}
-article p{margin:0 0 16px;max-width:68ch}
-article .lead{font-size:19px;color:#252523}
-.post-meta{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8e8b82;margin:4px 0 22px}
-.takeaways{background:#f5f0e8;border:1px solid #e6dfd8;border-radius:14px;padding:20px 24px;margin:26px 0}
-.takeaways ul{margin:10px 0 0 18px}
-.takeaways li{margin-bottom:6px}
-.from-practice{border-left:3px solid #ff8300;padding:2px 0 2px 16px;color:#252523}
-.faq h3{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-size:17px;letter-spacing:-.02em;color:#141413;margin:20px 0 6px}
-article code{font-family:'JetBrains Mono',monospace;font-size:.88em;background:#f5f0e8;border:1px solid #ebe6df;border-radius:5px;padding:1px 5px}
-@media(max-width:600px){h1{font-size:32px}.tagline{font-size:19px}}
-"""
+# The look is the site standard (STANDARD.md): header, menu, footer and closing section are
+# taken from the built cinematic pages, so these pages can never drift from the rest of the
+# site. Styles: /cinematic/style.css plus /cinematic/content.css for the parts only used here.
+CINEMATIC = Path(__file__).resolve().parents[1] / "pages" / "cinematic"
 
-FONTS = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-    '<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">'
-)
+
+def _cut(text, marker, path):
+    """Index of `marker` in `text`, or abort with a clear message naming the marker and file.
+    shell() slices the cinematic pages by these literal markers, and the cinematic tools
+    regenerate those pages, so a layout change would otherwise raise a bare ValueError that
+    aborts apply_seo (the whole deploy) with no hint of the cause."""
+    i = text.find(marker)
+    if i == -1:
+        sys.exit(f"generate_service_pages: marker {marker!r} not found in {path} — cinematic "
+                 f"page layout changed; update shell() in seo/generate_service_pages.py")
+    return i
+
+
+def shell(active="", langs="", tools=True):
+    """(top, bottom, closing CTA) of the shared page frame, in English.
+
+    active: href of the current menu entry. langs: path below /cinematic/<lang>/ for the
+    language switch. tools=False drops the n8n entry: the sales page names no tools
+    (FORBIDDEN_WORDS in tests/test_payments_pipeline.py).
+    """
+    work = CINEMATIC / "work" / "index.html"
+    src = work.read_text(encoding="utf-8")
+    top = src[_cut(src, '<a class="skip"', work):_cut(src, "<main", work)].replace(' aria-current="page"', "")
+    top = re.sub(r'(href="/cinematic/(?:de|fr|ro|ar)/)work/"', rf'\1{langs}"', top)
+    if active:
+        top = top.replace(f'<a href="{active}">', f'<a href="{active}" aria-current="page">', 1)
+    if not tools:
+        top = top.replace('<a href="/cinematic/n8n/">n8n</a>', "")
+    bottom = re.sub(r'\s*<script src="/(?:audit|analytics)\.js" defer></script>', "",
+                    src[_cut(src, "</main>", work):_cut(src, "</body>", work)])
+    home_file = CINEMATIC / "index.html"
+    home = home_file.read_text(encoding="utf-8")
+    cta = home[_cut(home, '<section class="final', home_file):]
+    cta = re.sub(r'class="final[^"]*"', 'class="final"', cta[:_cut(cta, "</section>", home_file) + 10], count=1)
+    return top, bottom, cta
+
+
+STYLES = """<meta name="theme-color" content="#040b1f">
+<link rel="preload" href="/assets/fonts/plusjakartasans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/cinematic/style.css?v=7">
+<link rel="stylesheet" href="/cinematic/content.css?v=2">
+<script src="/cinematic/script.js?v=6" defer></script>"""
 
 
 def slugify(name: str) -> str:
@@ -108,7 +97,8 @@ def esc(s: str) -> str:
     return html.escape(s, quote=True)
 
 
-def page_shell(title, description, canonical, body, jsonld) -> str:
+def page_shell(title, description, canonical, body, jsonld, active="", langs="") -> str:
+    top, bottom, _ = shell(active, langs)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -129,24 +119,15 @@ def page_shell(title, description, canonical, body, jsonld) -> str:
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-{FONTS}
-<style>{CSS}</style>
+{STYLES}
 <script type="application/ld+json">
 {json.dumps(jsonld, ensure_ascii=False, indent=1)}
 </script>
 </head>
-<body>
-<header class="site"><div class="wrap">
-<a class="wordmark" href="/">George<b>AI</b></a>
-<a href="/" style="font-family:'JetBrains Mono',monospace;font-size:13px;text-decoration:none">← back to site</a>
-</div></header>
-<main class="wrap">
+<body data-page="content">
+{top}<main id="main" tabindex="-1">
 {body}
-</main>
-<footer class="site"><div class="wrap">
-GeorgeAI — AI automation &amp; software · <a href="{PHONE_HREF}">{PHONE}</a> · <a href="mailto:{EMAIL}">{EMAIL}</a> · <a href="/pricing/">Pricing</a> · <a href="/services/">All services</a> · <a href="/blog/">Blog</a>
-</div></footer>
-</body>
+{bottom}</body>
 </html>
 """
 
@@ -195,51 +176,54 @@ def service_jsonld(svc, slug, canonical):
 
 
 def service_body(svc):
-    crumbs = (
-        '<nav class="crumbs"><a href="/">Home</a> / '
-        f'<a href="/services/">Services</a> / {esc(svc["name"])}</nav>'
-    )
     includes = "".join(f"<li>{esc(i)}</li>" for i in svc.get("includes", []))
-    steps = "".join(f"<li>{esc(s)}</li>" for s in svc.get("steps", []))
+    steps = "".join(f'<li class="panel"><p>{esc(s)}</p></li>' for s in svc.get("steps", []))
     stack = "".join(f"<span>{esc(t)}</span>" for t in svc.get("stack", []))
-    return f"""{crumbs}
-<span class="cat">{esc(svc["category"])}</span>
+    return f"""<section class="page-head low">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/services/">Services</a> / {esc(svc["category"])}</nav>
 <h1>{esc(svc["name"])}</h1>
-<p class="tagline">{esc(svc["tagline"])}</p>
+<p class="lede">{esc(svc["tagline"])}</p>
+</section>
+<div class="content svc-page">
+<div>
 <p class="intro">{esc(svc["intro"])}</p>
 <h2>What's included</h2>
-<ul class="list">{includes}</ul>
+<ul class="checks">{includes}</ul>
+</div>
+<aside class="aside panel">
+<div><h3>Outcome</h3><p class="outcome">{esc(svc["outcome"])}</p></div>
+<div><h3>Stack</h3><div class="stack">{stack}</div></div>
+<a class="btn" href="/cinematic/configurator/">Open the configurator</a>
+</aside>
+</div>
+<section class="content">
 <h2>How it works</h2>
-<ol class="steps">{steps}</ol>
-<div class="outcome"><small>Outcome</small>{esc(svc["outcome"])}</div>
-<h2>Stack</h2>
-<div class="stack">{stack}</div>
-<div class="cta">
+<ol class="steps-row">{steps}</ol>
+</section>
+<section class="final">
 <h2>Get a quote</h2>
-<p>Configure this service on the main site, or reach out directly — replies within one business day.</p>
-<a class="btn" href="/">Open the configurator</a>
-<a class="btn alt" href="mailto:{EMAIL}">{EMAIL}</a>
-</div>"""
+<p class="lede">Configure this service on the site, or reach out directly. Replies within one business day.</p>
+<div class="cta-row"><a class="btn" href="/cinematic/configurator/">Open the configurator</a><a class="more" href="mailto:{EMAIL}">{EMAIL}</a></div>
+</section>"""
 
 
 def hub_body(data, slugs):
-    cats = data["categories"]
-    sections = []
-    for ci, cat in enumerate(cats):
-        cards = "".join(
-            f'<a class="card" href="/services/{slugs[s["name"]]}/">'
-            f'<h3>{esc(s["name"])}</h3><p>{esc(s["tagline"])}</p></a>'
+    groups = []
+    for ci, cat in enumerate(data["categories"]):
+        items = "".join(
+            f'<li><a href="/services/{slugs[s["name"]]}/"><span>{esc(s["name"])}</span>'
+            f'<small>{esc(s["tagline"])}</small><i aria-hidden="true">→</i></a></li>'
             for s in data["services"]
             if s["cat"] == ci
         )
-        sections.append(f'<p class="cathead">{esc(cat)}</p><div class="grid">{cards}</div>')
+        groups.append(f'<div class="svc-group"><span class="mono">{ci + 1:02d}</span><h2 class="h3">{esc(cat)}</h2><ul>{items}</ul></div>')
     return (
-        '<nav class="crumbs"><a href="/">Home</a> / Services</nav>'
-        "<h1>Services</h1>"
-        '<p class="intro">Custom Python, Django &amp; PostgreSQL software, n8n automation, CRM/ERP, '
-        "SEO for Google and AI search, and AI consulting — every service below has a fixed, transparent scope. "
-        'Pick one to see what\'s included, or <a href="/">use the configurator</a> for a bundled quote.</p>'
-        + "".join(sections)
+        '<section class="page-head low"><h1>Services</h1>'
+        '<p class="lede">Custom Python, Django &amp; PostgreSQL software, n8n automation, CRM/ERP, '
+        "SEO for Google and AI search, and AI consulting. Every service below has a fixed, transparent scope. "
+        "Pick one to see what's included, or use the configurator for a bundled quote.</p>"
+        '<div class="cta-row"><a class="btn" href="/cinematic/configurator/">Open the configurator</a></div></section>'
+        f'<section class="svcs"><div class="svc-grid">{"".join(groups)}</div></section>' + shell()[2]
     )
 
 
@@ -343,31 +327,37 @@ def post_body(post):
         items = "".join(
             f"<h3>{esc(f['q'])}</h3><p>{esc(f['a'])}</p>" for f in post["faq"]
         )
-        faq_html = f'<section class="faq"><h2>Frequently asked questions</h2>{items}</section>'
+        faq_html = f"<h2>Frequently asked questions</h2>{items}"
     tags = " · ".join(esc(t) for t in post.get("tags", []))
-    return f"""<nav class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / {esc(post["title"])}</nav>
-<article>
+    return f"""<article>
+<header class="page-head low">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/blog/">Blog</a> / <time datetime="{esc(post["date"])}">{esc(post["date"])}</time></nav>
 <h1>{esc(post["title"])}</h1>
-<p class="post-meta">{esc(post["date"])} · George Sebastian Cucuiet · {tags}</p>
+<p class="lede">George Sebastian Cucuiet · {tags}</p>
+</header>
+<div class="content article">
 {post["body"]}
 {faq_html}
+</div>
 </article>"""
+# Each blog fragment already ends with its own contextual <div class="cta"> conversion
+# block, so the generic home-page closing CTA (shell()[2]) is intentionally NOT appended
+# here — one topical CTA per post, not two stacked ones. The blog hub (no in-content CTA)
+# still appends shell()[2]. The floating audit widget (apply_widget) covers every page.
 
 
 def blog_hub_body(posts):
     cards = "".join(
-        f'<a class="card" href="/blog/{p["slug"]}/"><h3>{esc(p["title"])}</h3>'
-        f'<p>{esc(p["description"])}</p>'
-        f'<p class="post-meta" style="margin:10px 0 0">{esc(p["date"])}</p></a>'
+        f'<a class="post panel" href="/blog/{p["slug"]}/"><time datetime="{esc(p["date"])}">{esc(p["date"])}</time>'
+        f'<h2>{esc(p["title"])}</h2><p>{esc(p["description"])}</p><i>Read the article →</i></a>'
         for p in posts
     )
     return (
-        '<nav class="crumbs"><a href="/">Home</a> / Blog</nav>'
-        "<h1>Blog</h1>"
-        '<p class="intro">Practical notes on AI automation, GEO/AIO and software for small and '
-        "mid-sized businesses — written from client work, with sources you can check. "
-        "No news reposts, no filler.</p>"
-        f'<div class="grid" style="grid-template-columns:1fr">{cards}</div>'
+        '<section class="page-head low"><h1>Blog</h1>'
+        '<p class="lede">Practical notes on AI automation, GEO/AIO and software for small and '
+        "mid-sized businesses, written from client work, with sources you can check. "
+        "No news reposts, no filler.</p></section>"
+        f'<section class="content"><div class="posts">{cards}</div></section>' + shell()[2]
     )
 
 
@@ -492,7 +482,7 @@ def main():
         title = f"{svc['name']} — GeorgeAI"
         out.write_text(
             page_shell(title, meta_desc(svc), canonical, service_body(svc),
-                       service_jsonld(svc, slug, canonical)),
+                       service_jsonld(svc, slug, canonical), langs="services/"),
             encoding="utf-8",
         )
         urls.append((canonical, "0.8"))
@@ -506,6 +496,7 @@ def main():
             f"{BASE}/services/",
             hub_body(data, slugs),
             hub_jsonld(data, slugs),
+            langs="services/",
         ),
         encoding="utf-8",
     )
@@ -524,7 +515,7 @@ def main():
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(
                 page_shell(f"{post['title']} | GeorgeAI Blog", post["description"],
-                           canonical, post_body(post), post_jsonld(post, canonical)),
+                           canonical, post_body(post), post_jsonld(post, canonical), active="/blog/"),
                 encoding="utf-8",
             )
             urls.append((canonical, "0.7"))
@@ -537,6 +528,7 @@ def main():
                     f"{BASE}/blog/",
                     blog_hub_body(posts),
                     blog_hub_jsonld(posts),
+                    active="/blog/",
                 ),
                 encoding="utf-8",
             )

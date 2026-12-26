@@ -15,6 +15,12 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# The multilingual search model of the towers app (240 MB) is baked in, so the
+# container never downloads anything at runtime. Before COPY: cached layer.
+ENV EMBEDDING_CACHE=/models MEDIA_ROOT=/data/uploads
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', cache_dir='/models')" && chmod -R a+rX /models
+ENV HF_HUB_OFFLINE=1
+
 COPY . .
 
 # collectstatic needs the settings to import, which needs an env. These are
@@ -23,7 +29,7 @@ RUN SECRET_KEY=build-only \
     DATABASE_URL=postgres://u:p@127.0.0.1:5432/db \
     python manage.py collectstatic --noinput
 
-RUN useradd --create-home --uid 10001 app && chown -R app:app /app
+RUN useradd --create-home --uid 10001 app && mkdir -p /data/uploads && chown -R app:app /app /data
 USER app
 
 EXPOSE 8000

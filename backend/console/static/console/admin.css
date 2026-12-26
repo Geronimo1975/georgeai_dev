@@ -245,3 +245,8 @@ form#changelist-search button, .search-form .btn {
 .table { --bs-table-striped-bg: rgba(255,255,255,.02); --bs-table-hover-bg: var(--gai-surface-2); --bs-table-accent-bg: transparent; }
 .table > :not(caption) > * > * { box-shadow: none !important; }
 #result_list tbody tr { background: transparent !important; }
+
+/* Chosen value in dropdowns and locked fields: readable on the dark panel. */
+.select2-container--default .select2-selection--single .select2-selection__rendered,
+.select2-container--admin-autocomplete .select2-selection--single .select2-selection__rendered { color: #f2f5fa !important; }
+div.readonly, .form-control[readonly], .form-control:disabled, input[readonly], input:disabled { background: transparent !important; color: #f2f5fa !important; border-color: rgba(255, 255, 255, .14) !important; }

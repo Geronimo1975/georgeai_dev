@@ -2,6 +2,7 @@
 # Imported by gen.py. Copy comes from the classic export (services-data.js GA_EXTRA, T().en) with the
 # skill's copy rules applied (no em dashes, plain voice).
 import json, re
+from pathlib import Path
 BASE = '/cinematic/'
 
 TOPBAR = '''<div class="topbar" aria-label="Contact details">
@@ -42,7 +43,7 @@ WORK4 = '<!-- ===================== WORK ===================== -->\n<section cla
     f'<article class="tile reveal"><img src="{BASE}assets/{img}" alt="{alt}" loading="lazy" width="{w}" height="{h}"><div class="tile-text"><p class="mono">{tag}</p><h3>{t}</h3><p>{d}</p></div></article>'
     for img, w, h, alt, tag, t, d in _TILES) + '</div>\n</section>\n'
 
-_svcj = json.load(open('/Users/Geronimo/Projects/georgeai_dev/georgeai_services.json'))
+_svcj = json.load(open(Path(__file__).resolve().parents[2] / 'georgeai_services.json', encoding='utf-8'))
 _svc = _svcj['services']
 def _slug(n): return {'SEO / AIO / GEO': 'seo-aio-geo'}.get(n, re.sub(r'[^a-z0-9]+', '-', n.lower()).strip('-'))
 _groups = {}

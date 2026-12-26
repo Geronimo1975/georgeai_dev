@@ -27,7 +27,8 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm" crossorigin="anonymous" defer></script>
 <script src="/cinematic/script.js?v=6" defer></script>
-<script src="/cinematic/globe.js?v=6" defer></script>
+<link rel="stylesheet" href="/cinematic/assets/district/district.css?v=7">
+<script src="/cinematic/assets/district/district.js?v=12" defer></script>
 </head>
 <body data-lang="ro" data-page="home">
 <a class="skip" href="#main">Sari la conținut</a>
@@ -58,63 +59,65 @@
 </div>
 
 <main id="main" tabindex="-1">
-<!-- ===================== HERO ===================== -->
-<section class="hero" id="hero" aria-label="Introducere">
-  <div class="stage" id="stage">
-    <div class="boot" aria-hidden="true"><i></i><span class="mono">Inițializare · GeorgeAI</span></div>
-    <div class="poster" aria-hidden="true">
-            <div class="beam beam-a"></div>
-      <div class="beam beam-b"></div>
-      <div class="still"><img src="/cinematic/assets/hero-still.jpg" alt="" width="1920" height="1072" fetchpriority="high"></div>
-            <div class="particles"></div>
-      <div class="holos">
-        <div class="holo h1" data-depth="1.2"><p class="mono">Fluxul de cereri</p><svg viewBox="0 0 120 44"><g class="bars"><rect x="2" y="30" width="8" height="14"/><rect x="14" y="24" width="8" height="20"/><rect x="26" y="28" width="8" height="16"/><rect x="38" y="18" width="8" height="26"/><rect x="50" y="20" width="8" height="24"/><rect x="62" y="10" width="8" height="34"/><rect x="74" y="14" width="8" height="30"/><rect x="86" y="6" width="8" height="38"/><rect x="98" y="8" width="8" height="36"/><rect x="110" y="2" width="8" height="42" class="hot"/></g></svg><b>+38%</b><small>programate luna aceasta</small></div>
-        <div class="holo h5" data-depth="0.7"><p class="mono">Sisteme</p><b><span class="dot"></span>Online</b><small>12 / 12 servicii · răspuns în 1,8 s</small></div>
-        <div class="holo h6" data-depth="1"><p class="mono">Limbi</p><div class="chips-h"><span>EN</span><span>DE</span><span>FR</span><span>RO</span></div><small>mereu în limba apelantului</small></div>
+<!-- ===================== HERO: the agent district ===================== -->
+<!-- Behaviour: assets/district/district.js. Look: assets/district/district.css. Copy in other languages: district_i18n.py.
+     data-endpoint: receives a POST with room, level, lang, question; must return JSON with "answer". While it is empty the free-text field stays hidden. The agent itself: agent/README.md. -->
+<section class="hero district" id="hero" aria-label="Introducere" data-endpoint="/api/agent">
+  <div class="stage d-stage" id="stage">
+    <div class="d-view" id="d-view"><img src="/cinematic/assets/district/poster.webp?v=3" alt="Nouă zgârie-nori pe malul apei, la apus" width="3000" height="1000" fetchpriority="high"></div>
+    <div class="d-shade" aria-hidden="true"></div>
+    <div class="d-copy" id="d-copy">
+      <h1>Fiecare turn este un agent care lucrează pentru dvs.</h1>
+      <p>Alegeți un turn și urcați pe etaje, ca să vedeți ce se întâmplă înăuntru.</p>
+    </div>
+    <nav class="d-icons" id="d-icons" aria-label="Turnurile agenților">
+      <button type="button" data-i="0" aria-label="Avatari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><path d="M9 9h.01" /><path d="M15 9h.01" /></svg><span aria-hidden="true">Avatari</span></button>
+      <button type="button" data-i="1" aria-label="Agenți vocali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg><span aria-hidden="true">Agenți vocali</span></button>
+      <button type="button" data-i="2" aria-label="AI în SEO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><span aria-hidden="true">AI în SEO</span></button>
+      <button type="button" data-i="3" aria-label="Automatizare"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.8 16.8c.45 0 .6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4H9c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c.45 0 .6-.15.6-.6s-.15-.6-.6-.6h-1.2c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H15c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H7.8c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H.6c-.45 0-.6.15-.6.6s.15.6.6.6h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6"/></svg><span aria-hidden="true">Automatizare</span></button>
+      <button type="button" data-i="4" aria-label="Programare"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></svg><span aria-hidden="true">Programare</span></button>
+      <button type="button" data-i="5" aria-label="Agenți pentru apeluri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2a9 9 0 0 1 9 9" /><path d="M13 6a5 5 0 0 1 5 5" /><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg><span aria-hidden="true">Agenți pentru apeluri</span></button>
+      <button type="button" data-i="6" aria-label="Machine Learning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13h4" /><path d="M12 18h6a2 2 0 0 1 2 2v1" /><path d="M12 8h8" /><path d="M12 9a4.17 4.17 0 0 1-3 4" /><path d="M16 8V5a2 2 0 0 1 2-2" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /><path d="M6.294 6.294A3 3 0 1 1 12 5v13a4 4 0 1 1-7.967-.518" /><circle cx="16" cy="13" r=".5" fill="currentColor" /><circle cx="18" cy="3" r=".5" fill="currentColor" /><circle cx="20" cy="21" r=".5" fill="currentColor" /><circle cx="20" cy="8" r=".5" fill="currentColor" /></svg><span aria-hidden="true">Machine Learning</span></button>
+      <button type="button" data-i="7" aria-label="Lead Gen și CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg><span aria-hidden="true">Lead Gen și CRM</span></button>
+      <button type="button" data-i="8" aria-label="Asistenți și chatboți"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V2H8" /><path d="M15 11v2" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="M20 16a2 2 0 0 1-2 2H8.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 4 20.286V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z" /><path d="M9 11v2" /></svg><span aria-hidden="true">Asistenți și chatboți</span></button>
+    </nav>
+    <button type="button" class="d-back" id="d-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span data-for="tower">Înapoi la panoramă</span><span data-for="room">Ieșiți din cameră</span></button>
+    <div class="d-tower" id="d-tower">
+      <div class="d-floors" id="d-floors"></div>
+      <div class="d-card">
+        <div class="d-pic" id="d-pic"></div>
+        <h2 id="d-title"></h2>
+        <p id="d-text"></p>
+        <div class="d-row"><button type="button" class="btn" id="d-enter">Intrați în cameră</button><button type="button" class="more" id="d-talk">Discutăm despre asta</button><a class="btn" id="d-book" href="/cinematic/ro/contact/">Programați cafeaua</a></div>
+        <p class="d-hint">Trageți de turn ca să-l rotiți</p>
       </div>
     </div>
-    <video id="video" data-src="/cinematic/assets/hero-scrub.mp4" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
-    <div class="scrim" aria-hidden="true"></div>
-
-    <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="126" style="stroke-dashoffset:var(--ld,126)"/></svg>
-
-    <div class="band b1" data-range="0,0.12" data-fx="type">
-      <p class="kicker mono">GeorgeAI · Studio de automatizare AI · Germania</p>
-      <h1 class="split">Afacerea dvs. merge în timp ce dormiți.</h1>
-      <p class="lede">Telefon, web și back-office, preluate de un AI pe care îl vedeți lucrând.</p>
-    </div>
-    <div class="band b2" data-range="0.14,0.30" data-fx="drift">
-      <h2 class="split">Fiecare patron pe care îl întâlnim nu mai are timp.</h2>
-      <p class="lede">Cereri sâmbăta. Facturi tastate de două ori. Lead-uri care se răcesc.</p>
-    </div>
-    <div class="band b3" data-range="0.34,0.48" data-fx="depth">
-      <h2 class="split">Așa că construim mașina.</h2>
-    </div>
-    <div class="band b4" data-range="0.50,0.64" data-fx="grid">
-      <h2 class="split">Fluxuri n8n. Agenți AI. Uneltele dvs. vorbesc, în sfârșit, între ele.</h2>
-      <p class="lede">Live în aproximativ două săptămâni.</p>
-    </div>
-    <div class="band b5" data-range="0.76,0.85" data-fx="punch">
-      <h2 class="split">Apoi merge singur.</h2>
-      <p class="lede">Tura de noapte inclusă.</p>
-    </div>
-    <div class="band b6 settle" data-range="0.87,1" data-fx="rise">
-      <h2 class="split">AI practic pentru IMM-urile germane.</h2>
-      <p class="lede">8+ ani. 40+ proiecte. O persoană care răspunde la telefon.</p>
-      <div class="cta-row">
-        <a class="btn" href="/cinematic/ro/contact/" data-audit>Obțineți auditul gratuit de vizibilitate</a>
-        <a class="btn btn-ghost" href="/cinematic/ro/pricing/">Vezi pachetele</a>
+    <div class="d-room" id="d-room">
+      <div class="d-tools"><button type="button" id="d-scan" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg><span>Vedere LiDAR</span></button><button type="button" id="d-sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg><span>Sunet</span></button></div>
+      <div class="d-chat">
+        <h2 id="d-rtitle"></h2>
+        <div class="d-log" id="d-log" role="log" aria-live="polite"></div>
+        <div class="d-asks" id="d-asks" aria-label="Întrebați agentul"></div>
+        <form class="d-ask" id="d-ask" hidden><input name="q" maxlength="300" aria-label="Întrebarea dvs." placeholder="Întrebarea dvs." autocomplete="off"><button class="btn" type="submit">Trimite</button></form>
+        <p class="d-hint" id="d-note" hidden>Răspunsurile sunt scrise de un AI și pot conține greșeli. Vă rugăm să nu introduceți date personale. <a href="/cinematic/ro/legal/#privacy">Confidențialitate</a></p>
+        <p class="d-hint">Panorama, camerele și ghidul sunt generate cu AI.</p>
       </div>
     </div>
-
-    <div class="static-copy">
-      <p class="kicker mono">GeorgeAI · Studio de automatizare AI · Germania</p>
-      <h1>Afacerea dvs. merge în timp ce dormiți.</h1>
-      <p class="lede">Automatizare AI practică pentru meseriași, clinici și firme de servicii din Germania. Live în aproximativ două săptămâni.</p>
-      <a class="btn" href="/cinematic/ro/contact/" data-audit>Obțineți auditul gratuit de vizibilitate</a>
-    </div>
-
-    <div class="cue mono" aria-hidden="true"><span>Derulează</span><i></i></div>
+    <div class="d-cut" aria-hidden="true"></div>
+  </div>
+  <div class="d-data" id="d-data" hidden>
+    <article data-id="avatars" data-shape="round"><h2>Avatari</h2><p>Prezentatori video generați din text, pentru cursuri, demo-uri și onboarding.</p><ul><li data-room="i00"><b>Avatar video realist</b> <span>Scrieți scenariul, iar prezentatorul îl spune în fața camerei.</span></li><li data-room="i01"><b>Lip-sync multilingv</b> <span>Același prezentator, sincronizat în fiecare limbă de care aveți nevoie.</span></li><li data-room="i02"><b>Prezentări personalizate</b> <span>Un mesaj video pentru fiecare client, cu numele lui.</span></li><li data-room="i03"><b>Clonare de voce</b> <span>Vocea brandului dvs., folosită cu acordul persoanei.</span></li></ul></article>
+    <article data-id="voice" data-shape="round"><h2>Agenți vocali</h2><p>Conversații telefonice naturale, în timp real.</p><ul><li data-room="i10"><b>Voce naturală multilingvă</b> <span>Inclusiv germană, pentru clienții din DACH.</span></li><li data-room="i11"><b>Latență redusă</b> <span>Răspunde fără pauzele care trădează un robot.</span></li><li data-room="i12"><b>Integrare telefonie</b> <span>Se leagă prin SIP, Twilio sau Vapi.</span></li><li data-room="i13"><b>Întrerupere naturală</b> <span>Clientul îl poate întrerupe, iar agentul ascultă.</span></li></ul></article>
+    <article data-id="seo" data-shape="box"><h2>AI în SEO</h2><p>Vizibilitate în Google și în răspunsurile AI, urmărită continuu.</p><ul><li data-room="i53"><b>Generare de conținut</b> <span>Articole și pagini scrise pe intenția de căutare.</span></li><li data-room="i51"><b>Clustering de cuvinte cheie</b> <span>Subiecte grupate semantic, cu o structură clară de pagini.</span></li><li data-room="i62"><b>Audit tehnic automat</b> <span>Schema, viteză, meta și link-uri interne, verificate periodic.</span></li><li data-room="i60"><b>Monitorizare poziții</b> <span>Primiți o alertă când o pagină urcă sau coboară.</span></li></ul></article>
+    <article data-id="automation" data-shape="box"><h2>Automatizare</h2><p>Fluxuri care vă leagă aplicațiile și preiau munca repetitivă.</p><ul><li data-room="i12"><b>Workflow-uri n8n și Make</b> <span>Procese vizibile, pe care echipa dvs. le poate urmări.</span></li><li data-room="i63"><b>Integrări API</b> <span>ERP, CRM, e-mail și documente, conectate între ele.</span></li><li data-room="i61"><b>Procesare de documente</b> <span>Datele din PDF-uri și facturi ajung direct în sistem.</span></li><li data-room="i11"><b>Reîncercare și monitorizare</b> <span>Ce eșuează se reîncearcă, iar dvs. aflați imediat.</span></li></ul></article>
+    <article data-id="software" data-shape="box"><h2>Programare</h2><p>Software la comandă, de la portal intern la SaaS.</p><ul><li data-room="i53"><b>Aplicații Django și HTMX</b> <span>Interfețe rapide, randate pe server.</span></li><li data-room="i63"><b>SaaS multi-tenant</b> <span>Date izolate pe client, abonamente și onboarding.</span></li><li data-room="i12"><b>Integrări și webhooks</b> <span>Legături sigure cu platformele dvs. de automatizare.</span></li><li data-room="i62"><b>Deployment Docker</b> <span>Traefik, Cloudflare și medii separate de test și producție.</span></li></ul></article>
+    <article data-id="calls" data-shape="box"><h2>Agenți pentru apeluri</h2><p>Răspund și sună în locul dvs., apoi vă predau doar ce contează.</p><ul><li data-room="i50"><b>Preluare apeluri 24/7</b> <span>Telefonul e preluat și noaptea, și în weekend.</span></li><li data-room="i51"><b>Calificare lead-uri</b> <span>Pune întrebările potrivite și trimite apelul unde trebuie.</span></li><li data-room="i52"><b>Programări automate</b> <span>Întâlnirea ajunge direct în calendar.</span></li><li data-room="i53"><b>Transfer către om</b> <span>Când e nevoie de dvs., apelul ajunge la dvs.</span></li></ul></article>
+    <article data-id="machine-learning" data-shape="box"><h2>Machine Learning</h2><p>Modele antrenate pe datele dvs., pentru decizii mai bune.</p><ul><li data-room="i60"><b>Modele predictive</b> <span>Cerere, churn, risc și mentenanță, estimate din istoricul dvs.</span></li><li data-room="i61"><b>Clasificare de documente</b> <span>Fiecare document ajunge singur în dosarul potrivit.</span></li><li data-room="i62"><b>Fine-tuning</b> <span>Modelul e reglat fin pe limbajul și cazurile dvs.</span></li><li data-room="i63"><b>Pipeline de date</b> <span>De la ingestie și antrenare până la evaluare și livrare.</span></li></ul></article>
+    <article data-id="leads" data-shape="box"><h2>Lead Gen și CRM</h2><p>Prospecți găsiți, completați și puși în ordine.</p><ul><li data-room="i51"><b>Generare de lead-uri</b> <span>Liste construite pe profilul clientului dvs. ideal.</span></li><li data-room="i61"><b>Completarea datelor</b> <span>Firmă, rol și date de contact, completate automat.</span></li><li data-room="i63"><b>Sincronizare CRM</b> <span>Fără duplicate și fără copiat manual.</span></li><li data-room="i60"><b>Scoring automat</b> <span>Echipa începe cu cei mai interesați.</span></li></ul></article>
+    <article data-id="assistants" data-shape="box"><h2>Asistenți și chatboți</h2><p>Răspund din documentele și procesele firmei dvs.</p><ul><li data-room="i50"><b>Asistent pe datele firmei</b> <span>Răspunde din propriile dvs. documente.</span></li><li data-room="i61"><b>RAG și căutare</b> <span>Găsește pasajul potrivit și arată sursa.</span></li><li data-room="i13"><b>Multi-canal</b> <span>Pe site, în WhatsApp, pe e-mail și intern.</span></li><li data-room="i63"><b>Protecția datelor</b> <span>Gândit pentru cerințele GDPR încă din proiectare.</span></li></ul></article>
+    <article data-id="coffee"><h2>Hai să bem o cafea</h2><p>O jumătate de oră despre ce vă consumă timpul și un răspuns sincer dacă un agent vă poate ajuta.</p></article>
+    <p data-s="hello">Bun venit! Eu sunt agentul acestui etaj, un avatar creat cu inteligență artificială. Întrebați-mă ce facem aici, cât durează sau cum începem. Vă răspund pe loc.</p>
+    <p data-s="what">Ce se întâmplă aici?</p>
   </div>
 </section>
 <svg class="sand" viewBox="0 0 100 3000" preserveAspectRatio="none" aria-hidden="true">

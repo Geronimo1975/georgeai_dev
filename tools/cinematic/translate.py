@@ -3,9 +3,12 @@
 # /de/, hreflang is added on both sides, and the top bar gets the EN | DE switch.
 import os, re, glob, html
 import importlib, sys
+from pathlib import Path
+from district_i18n import T as DISTRICT
 LANGS = ['de', 'fr', 'ro', 'ar']
 NAMES = {'en': 'EN', 'de': 'DE', 'fr': 'FR', 'ro': 'RO', 'ar': 'AR'}
-ROOT = '/Users/Geronimo/Projects/georgeai_dev/pages/cinematic'
+# Repo root is two levels up from tools/cinematic/, so this runs from any clone, not just the author's.
+ROOT = str(Path(__file__).resolve().parents[2] / 'pages' / 'cinematic')
 BASE = '/cinematic/'
 missing = set()
 D = {}; LANG = 'de'
@@ -84,7 +87,7 @@ for p in pages:
     srcs[rel] = src
     open(p, 'w', encoding='utf-8').write(en_side(src, rel))
 for LANG in LANGS:
-    D = importlib.import_module(LANG).T; missing = set()
+    D = {**DISTRICT[LANG], **importlib.import_module(LANG).T}; missing = set()
     for rel, src in srcs.items():
         out_html = convert(src, rel)
         dst = os.path.join(ROOT, LANG, rel, 'index.html'); os.makedirs(os.path.dirname(dst), exist_ok=True)
