@@ -33,6 +33,10 @@ def main(argv: list[str]) -> int:
 
     changed = 0
     for page in sorted(root.rglob("index.html")):
+        # The authenticated console shell (dist/console/index.html) is a private
+        # app, not a marketing page — never inject the anonymous lead widget into it.
+        if "console" in page.relative_to(root).parts:
+            continue
         html = page.read_text(encoding="utf-8")
         # avatar.js only where the file itself was shipped (backend/assets/, copied by apply_assets)
         tags = "".join(t for n, t in TAGS.items() if f"/{n}" not in html and (n == "audit.js" or (root / n).is_file()))

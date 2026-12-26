@@ -206,6 +206,11 @@ class ConsoleShellTests(TestCase):
         self.assertIn(b"/console/app.js", body)      # absolute asset path (console_page serves it)
         self.assertNotIn(b"/static/console/", body)  # NOT the old {% static %} rendering
         self.assertNotIn(b"{%", body)                # no unrendered template tags — the shell is static
+        # The private console must never carry the anonymous lead widget / GA4. (Weak
+        # here — the fixture serves frontend/src, never injected; build.sh's cmp guards
+        # the real dist/console artifact where the marketing injectors actually run.)
+        self.assertNotIn(b"audit.js", body)
+        self.assertNotIn(b"analytics.js", body)
 
     def test_console_asset_is_public_and_typed(self):
         # app.js is a public sub-resource: no session, correct Content-Type, before any login gate.

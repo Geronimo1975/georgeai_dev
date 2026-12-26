@@ -843,5 +843,16 @@ else
   apply_analytics
 fi
 
+# The console shell is a private, authenticated SPA. The marketing injectors
+# (apply_widget/apply_analytics) rglob ALL of dist/ and must never leak the
+# anonymous lead widget or GA4 into it — they skip anything under console/. This
+# guards the real built artifact (the FRONTEND_DIR=src test fixture can't): if
+# any layer modified the copied shell, it no longer matches source — refuse to ship.
+if [ -f "$CONSOLE_DIR/index.html" ] && [ -f "$SITE_DIR/console/index.html" ]; then
+  cmp -s "$SITE_DIR/console/index.html" "$CONSOLE_DIR/index.html" \
+    || die "console shell was modified after copy — a marketing injector leaked into dist/console/index.html"
+  ok "console shell pristine (no injector contamination)"
+fi
+
 [ -f "$SITE_DIR/index.html" ] || die "./frontend/dist has no index.html — nothing to deploy"
 ok "content ready: ./frontend/dist ($(du -sh "$SITE_DIR" | cut -f1))"

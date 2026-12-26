@@ -34,6 +34,10 @@ def main(argv: list[str]) -> int:
 
     changed = 0
     for page in sorted(root.rglob("index.html")):
+        # The authenticated console shell (dist/console/index.html) is a private
+        # app, not a marketing page — never inject GA4 into it.
+        if "console" in page.relative_to(root).parts:
+            continue
         html = page.read_text(encoding="utf-8")
         if "/analytics.js" in html:
             continue
