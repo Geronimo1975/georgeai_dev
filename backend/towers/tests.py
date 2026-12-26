@@ -447,3 +447,64 @@ class QdrantSearchTests(Base):
         with mock.patch.object(self.vectordb, "query", boom):
             got = self._texts("kostet", self.calls)
         self.assertEqual(got, expected)
+
+
+@override_settings(AGENT_BACKEND="qdrant_n8n", N8N_AGENT_URL="http://n8n.test/webhook/agent",
+                   N8N_AGENT_KEY="k-test", QDRANT_URL=":memory:")
+class N8nGenerationTests(Base):
+    """With the flag on, generation leaves Django and goes to the n8n webhook."""
+
+    def setUp(self):
+        super().setUp()
+        from . import vectordb
+        vectordb._client = None
+        self.addCleanup(lambda: setattr(vectordb, "_client", None))
+        vectordb.ensure_collection()
+        self.doc("Das Telefon Paket kostet 690 Euro pro Monat.", tower=self.calls)
+        p = mock.patch("httpx.post")
+        self.post_mock = p.start()
+        self.post_mock.return_value = self._resp({"answer": "Das kostet 690 Euro.", "tokens_in": 9, "tokens_out": 5})
+        self.addCleanup(p.stop)
+
+    def _resp(self, data, status=200):
+        return SimpleNamespace(status_code=status, json=lambda: data, raise_for_status=lambda: None)
+
+    def post(self, **kw):
+        return self.client.post("/api/agent", {"room": "calls", "level": 1, "lang": "de", "question": "Was kostet das Telefon Paket?", **kw}, content_type="application/json")
+
+    def test_generation_goes_to_n8n_when_flag_on(self):
+        r = self.post()
+        self.assertEqual((r.status_code, r.json()), (200, {"answer": "Das kostet 690 Euro."}))
+        self.post_mock.assert_called_once()
+        self.assertEqual(self.post_mock.call_args.args[0], "http://n8n.test/webhook/agent")
+        body = self.post_mock.call_args.kwargs["json"]
+        self.assertEqual(set(body), {"system", "messages"})       # no model/max_tokens: n8n owns those
+        self.assertIn("690 Euro pro Monat", body["system"])
+        self.assertEqual(self.post_mock.call_args.kwargs["headers"]["X-Agent-Key"], "k-test")
+        u = Usage.objects.get()
+        self.assertEqual((u.ok, u.known, u.tokens_in, u.tokens_out), (True, True, 9, 5))
+
+    def test_n8n_failure_is_clean_like_the_provider(self):
+        import httpx
+
+        self.post_mock.side_effect = httpx.RequestError("down")
+        r = self.post()
+        self.assertEqual((r.status_code, r.json()), (502, {"answer": ""}))
+        self.assertFalse(Usage.objects.get().ok)
+        # a matching prepared answer lets the view recover, exactly like the Anthropic path
+        Faq.objects.create(question="Was kostet das Telefon Paket?", answer="Das Paket kostet 690 Euro im Monat.")
+        self.assertEqual(self.post().json(), {"answer": "Das Paket kostet 690 Euro im Monat."})
+
+    def test_missing_tokens_record_zero(self):
+        self.post_mock.return_value = self._resp({"answer": "ok"})
+        r = self.post()
+        self.assertEqual(r.json(), {"answer": "ok"})
+        self.assertEqual(Usage.objects.get().tokens_in, 0)
+
+    @override_settings(AGENT_BACKEND="local")
+    def test_anthropic_path_untouched_when_flag_off(self):
+        with mock.patch("anthropic.Anthropic") as A:
+            A.return_value.messages.create.return_value = reply()
+            r = self.post()
+        self.assertEqual(r.json(), {"answer": "Das kostet 690 Euro."})
+        self.post_mock.assert_not_called()

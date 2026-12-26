@@ -84,9 +84,11 @@ def ask(question, tower=None, floor=None, lang="de", history=(), avatar=None, pa
             Usage.objects.create(tower=tower, floor=floor, lang=lang, ok=True, known=False)
         prepared = knowledge.nearest_ready(question, tower, floor, lang)
         return (prepared.answer if prepared else DEFLECT[language(question, lang)]), hits
-    if not settings.ANTHROPIC_API_KEY:
+    qdrant_n8n = settings.AGENT_BACKEND == "qdrant_n8n"
+    if qdrant_n8n and not settings.N8N_AGENT_URL:
+        raise Unavailable("lipsește N8N_AGENT_URL", 503)
+    if not qdrant_n8n and not settings.ANTHROPIC_API_KEY:
         raise Unavailable("lipsește ANTHROPIC_API_KEY", 503)
-    import anthropic
 
     avatar = avatar or (tower and tower.avatar) or Avatar.objects.first()
     system = RULES.format(name=avatar.name if avatar else "the guide")
@@ -97,25 +99,49 @@ def ask(question, tower=None, floor=None, lang="de", history=(), avatar=None, pa
     system += (f"\n\nThe visitor is on {place}{f' (page: {page_title})' if page_title else ''}. 'This', 'here' and 'this agent' mean what is offered there, not you. Each passage names the service it belongs to: never give the price or feature of one service as that of another. If the question's language is unclear, "
                f"answer in {LANGS.get(lang, 'German')}.\n\n<documents>\n{docs}\n</documents>")
     spoken = LANGS.get(language(question, lang), "German")
-    tokens_in = tokens_out = 0
-    try:
-        msg = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY, timeout=17, max_retries=0).messages.create(
-            model=MODEL, max_tokens=1500, system=system, messages=[*history, {"role": "user", "content": f"{question}\n\n(Reply in {spoken} only{"" if spoken == "German" else ". Translate German terms and package names"}.)"}])
-        tokens_in, tokens_out = msg.usage.input_tokens, msg.usage.output_tokens
-        text = " ".join(b.text for b in msg.content if b.type == "text")
-        text = re.sub(r"\s+", " ", re.sub(r"\*\*|__|`|^[#*-]+\s*", "", text, flags=re.M)).strip()
-        if len(text) > 900:
-            text = re.sub(r"[^.!?؟]*$", "", text[:900]).strip()
-    except anthropic.APIError as exc:
-        body = getattr(exc, "body", None)
-        why = (body.get("error") or {}).get("message", "") if isinstance(body, dict) else ""
-        log.warning("agent: %s %s", type(exc).__name__, why)
-        text, reason = "", "contul Anthropic nu are credit" if "credit balance" in why else "modelul nu a răspuns"
-    else:
-        reason = "răspuns gol"
+    messages = [*history, {"role": "user", "content": f"{question}\n\n(Reply in {spoken} only{"" if spoken == "German" else ". Translate German terms and package names"}.)"}]
+    text, tokens_in, tokens_out, reason = _generate_n8n(system, messages) if qdrant_n8n else _generate_anthropic(system, messages)
     if record:
         Usage.objects.create(tower=tower, floor=floor, lang=lang, ok=bool(text), known=known,
                              tokens_in=tokens_in, tokens_out=tokens_out)
     if not text:
         raise Unavailable(reason, 502)
     return text, hits
+
+
+def _clean(text):
+    """Strip Markdown and whitespace, then cap at a length that reads aloud."""
+    text = re.sub(r"\s+", " ", re.sub(r"\*\*|__|`|^[#*-]+\s*", "", text, flags=re.M)).strip()
+    if len(text) > 900:
+        text = re.sub(r"[^.!?؟]*$", "", text[:900]).strip()
+    return text
+
+
+def _generate_anthropic(system, messages):
+    """Call Claude directly. -> (text, tokens_in, tokens_out, reason)."""
+    import anthropic
+
+    try:
+        msg = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY, timeout=17, max_retries=0).messages.create(
+            model=MODEL, max_tokens=1500, system=system, messages=messages)
+        return _clean(" ".join(b.text for b in msg.content if b.type == "text")), msg.usage.input_tokens, msg.usage.output_tokens, "răspuns gol"
+    except anthropic.APIError as exc:
+        body = getattr(exc, "body", None)
+        why = (body.get("error") or {}).get("message", "") if isinstance(body, dict) else ""
+        log.warning("agent: %s %s", type(exc).__name__, why)
+        return "", 0, 0, "contul Anthropic nu are credit" if "credit balance" in why else "modelul nu a răspuns"
+
+
+def _generate_n8n(system, messages):
+    """Hand the prompt to the n8n webhook, which owns the model and max_tokens. -> (text, tokens_in, tokens_out, reason)."""
+    import httpx
+
+    try:
+        r = httpx.post(settings.N8N_AGENT_URL, json={"system": system, "messages": messages},
+                       headers={"X-Agent-Key": settings.N8N_AGENT_KEY}, timeout=17)
+        r.raise_for_status()
+        data = r.json()
+        return _clean(str(data.get("answer") or "")), int(data.get("tokens_in") or 0), int(data.get("tokens_out") or 0), "răspuns gol"
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
+        log.warning("agent: n8n %s", type(exc).__name__)
+        return "", 0, 0, "modelul nu a răspuns"

@@ -72,6 +72,8 @@ AGENT_BACKEND = env("AGENT_BACKEND", default="local")
 QDRANT_URL = env("QDRANT_URL", default="")          # "" disables Qdrant; ":memory:" for tests/dev
 QDRANT_API_KEY = env("QDRANT_API_KEY", default="")
 QDRANT_COLLECTION = env("QDRANT_COLLECTION", default="georgeai_knowledge")
+N8N_AGENT_URL = env("N8N_AGENT_URL", default="")    # n8n webhook that owns generation when AGENT_BACKEND=qdrant_n8n
+N8N_AGENT_KEY = env("N8N_AGENT_KEY", default="")    # sent as the X-Agent-Key header
 
 AUTH_USER_MODEL = "accounts.User"
 
