@@ -16,7 +16,7 @@ ROOT_DIR = BASE_DIR.parent
 # Django serves these files as-is (no template rendering — they use {{ }} client-side).
 
 # repo-owned assets injected alongside the export (e.g. auth.js) — survive re-exports
-ASSETS_DIR = BASE_DIR / "assets"
+ASSETS_DIR = ROOT_DIR / "frontend" / "src" / "assets"
 
 # ---------------------------------------------------------------------------
 # environment (.env)

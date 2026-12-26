@@ -32,7 +32,7 @@ if [ -d ../site/cinematic ]; then
   rsync -a --delete ../site/ "$FRONTEND_DIR/"
   rsync -a --delete ../frontend/src/pages/cinematic/assets/district/ "$FRONTEND_DIR/cinematic/assets/district/"
   cp ../frontend/src/pages/cinematic/*.js ../frontend/src/pages/cinematic/*.css "$FRONTEND_DIR/cinematic/"
-  cp assets/avatar.js "$FRONTEND_DIR/" && cp -R assets/avatar "$FRONTEND_DIR/"
+  cp ../frontend/src/assets/avatar.js "$FRONTEND_DIR/" && cp -R ../frontend/src/assets/avatar "$FRONTEND_DIR/"
   "$PY" ../frontend/src/seo/inject_widget.py "$FRONTEND_DIR" >/dev/null
   T="$HOME/.georgeai-proba"          # a guide under test: only in this preview, never deployed
   if [ -f "$T/agent-de.mp4" ]; then

@@ -32,7 +32,7 @@ TEMPLATE_DIR="${GEORGEAI_TEMPLATE_DIR-$PROJECT_DIR/frontend/template}"
 # spaces in the remote path would break the remote shell commands and rsync below
 case "$REMOTE_DIR" in *" "*) printf 'GEORGEAI_REMOTE_DIR must not contain spaces\n' >&2; exit 1 ;; esac
 
-ASSETS_DIR="$PROJECT_DIR/backend/assets"
+ASSETS_DIR="$PROJECT_DIR/frontend/src/assets"
 PAGES_DIR="$PROJECT_DIR/frontend/src/pages"
 # brand accent layer — rewrites the export's hard-coded coral into theme-aware,
 # WCAG-passing accents (see brand/apply_brand.py). Survives re-exports.
