@@ -13,7 +13,7 @@ from django.core.files.base import ContentFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from . import answer, knowledge, vectordb
+from . import answer, knowledge
 from .answer import Unavailable, ask, language
 from .models import Avatar, Document, Faq, Floor, Page, Tower, Usage, Video
 from .views import turns
@@ -344,3 +344,40 @@ class VectorDBTests(Base):
         self.vectordb.upsert_document(d)
         self.vectordb.delete_document(d.pk)
         self.assertEqual([p for _, p in self.vectordb.query(fake_embed(["Testen"])[0], limit=10) if p["doc_id"] == d.pk], [])
+
+
+@override_settings(QDRANT_URL=":memory:")
+class IngestionQdrantTests(Base):
+    """Dual-write: indexing a document feeds Qdrant; reindex rebuilds it; delete clears it."""
+
+    def setUp(self):
+        super().setUp()
+        from . import vectordb
+        vectordb._client = None
+        self.addCleanup(lambda: setattr(vectordb, "_client", None))
+        vectordb.ensure_collection()
+        self.vectordb = vectordb
+
+    def test_indexing_a_document_also_writes_qdrant(self):
+        d = self.doc("Das Telefon Paket kostet 690 Euro pro Monat.", tower=self.calls)
+        hits = self.vectordb.query(fake_embed(["Telefon Paket"])[0], limit=3)
+        self.assertTrue(any(p["doc_id"] == d.pk for _, p in hits))
+
+    def test_reindex_qdrant_rebuilds_from_postgres(self):
+        from django.core.management import call_command
+
+        from .models import Chunk
+        self.doc("Erstes Dokument über Telefon Paket.", tower=self.calls)
+        self.doc("Zweites Dokument über SEO Audit Preis.", tower=self.seo)
+        self.vectordb.get_client().delete_collection(self.vectordb.COLLECTION)
+        call_command("reindex_qdrant")
+        client = self.vectordb.get_client()
+        self.assertEqual(client.count(self.vectordb.COLLECTION, exact=True).count, Chunk.objects.count())
+        self.assertTrue(self.vectordb.query(fake_embed(["Telefon Paket"])[0], limit=3))
+
+    def test_deleting_a_document_removes_its_qdrant_points(self):
+        d = self.doc("Nur zum Testen hier.", tower=self.calls)
+        pk = d.pk
+        self.assertTrue(self.vectordb.query(fake_embed(["Testen"])[0], limit=5))
+        d.delete()
+        self.assertEqual([p for _, p in self.vectordb.query(fake_embed(["Testen"])[0], limit=5) if p["doc_id"] == pk], [])

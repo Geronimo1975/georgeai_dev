@@ -104,6 +104,16 @@ def index(doc):
         status, note, count = Document.Status.ERROR, "Documentul nu a putut fi citit. Detalii în jurnalul serverului.", 0
     doc.status, doc.note, doc.pages = status, note, count
     Document.objects.filter(pk=doc.pk).update(status=status, note=note, pages=count)
+    # Serving index is best-effort: Postgres is the source of truth, reindex_qdrant repairs drift.
+    if settings.QDRANT_URL:
+        from . import vectordb
+        try:
+            if status == Document.Status.READY:
+                vectordb.upsert_document(doc)
+            else:
+                vectordb.delete_document(doc.pk)
+        except Exception:
+            log.exception("Qdrant sync for document %s failed; run reindex_qdrant to repair", doc.pk)
 
 
 def search(question, tower, floor=None, limit=8):
