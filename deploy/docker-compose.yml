@@ -107,41 +107,13 @@ services:
       - "traefik.http.routers.georgeai-de-www.middlewares=georgeai-de-www-redirect"
       - "traefik.http.routers.georgeai-de-www.service=georgeai"
 
-  # Qdrant vector store — the avatar's RAG serving index (towers chunk vectors).
-  # Only read when the Django app runs with AGENT_BACKEND=qdrant_n8n; Postgres
-  # stays the source of truth, so this volume is always rebuildable with
-  # `manage.py reindex_qdrant`. The Django app reaches it in-network at
-  # http://georgeai-qdrant:6333 (set that as QDRANT_URL in backend.env); the
-  # Traefik route below exposes it over HTTPS with an API key (no anonymous
-  # access) so the n8n VPS can reach it too.
-  # DNS: a qdrant.georgeai.dev A record must point at this VPS before deploy.
-  georgeai-qdrant:
-    image: qdrant/qdrant:v1.12.6   # stay within qdrant-client's >=1.12,<2 range; bump deliberately
-    container_name: georgeai-qdrant
-    restart: unless-stopped
-    environment:
-      # :? fails `up`/`config` when unset, so the store never starts open to the world
-      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY in /opt/georgeai/.env}
-    volumes:
-      - qdrant-storage:/qdrant/storage
-    expose:
-      - "6333"
-    networks:
-      - gethub-network
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=gethub_gethub-network"
-      - "traefik.http.services.georgeai-qdrant.loadbalancer.server.port=6333"
-      - "traefik.http.routers.georgeai-qdrant.rule=Host(`qdrant.georgeai.dev`)"
-      - "traefik.http.routers.georgeai-qdrant.entrypoints=websecure"
-      - "traefik.http.routers.georgeai-qdrant.tls=true"
-      - "traefik.http.routers.georgeai-qdrant.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.georgeai-qdrant.service=georgeai-qdrant"
+  # NOTE: georgeai-qdrant (the avatar-RAG vector store) lives in the separate
+  # overlay deploy/docker-compose.rag.yml so the frontend deploy (`docker compose
+  # up -d` over THIS file, run by deploy.sh) never interpolates or starts it. Bring
+  # it up deliberately with:  docker compose -f docker-compose.yml -f docker-compose.rag.yml up -d
+  # (that overlay keeps the fail-closed ${QDRANT_API_KEY:?...} guard).
 
 networks:
   gethub-network:
     external: true
     name: gethub_gethub-network
-
-volumes:
-  qdrant-storage:
