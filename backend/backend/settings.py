@@ -27,7 +27,7 @@ env = environ.Env(
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
-FRONTEND_DIR = Path(env("FRONTEND_DIR", default=str(ROOT_DIR / "frontend" / "template")))
+FRONTEND_DIR = Path(env("FRONTEND_DIR", default=str(ROOT_DIR / "frontend" / "dist")))
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")

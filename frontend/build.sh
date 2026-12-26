@@ -2,8 +2,8 @@
 #
 # frontend/build.sh — local build half of the georgeai.dev pipeline
 #
-# Unpacks a design-tool export (or reuses ./site), applies every repo-owned
-# layer, mirrors the result into frontend/template, and leaves ./site ready.
+# Unpacks a design-tool export (or reuses ./frontend/dist), applies every
+# repo-owned layer, and leaves ./frontend/dist ready.
 # Never touches the network or the VPS.
 #
 # deploy.sh SOURCES this file, so the config vars and output helpers defined
@@ -20,14 +20,11 @@ set -euo pipefail
 SSH_HOST="${GEORGEAI_SSH_HOST:-macbook-air}"
 REMOTE_DIR="${GEORGEAI_REMOTE_DIR:-/opt/georgeai}"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SITE_DIR="$PROJECT_DIR/site"
+SITE_DIR="$PROJECT_DIR/frontend/dist"
 EXPORTS_DIR="$PROJECT_DIR/frontend/src/export"
 # SEO/GEO assets kept OUT of the design export (robots, sitemap, llms.txt, favicon,
-# and the <head> meta block) so they survive every re-export. Injected into ./site below.
+# and the <head> meta block) so they survive every re-export. Injected into ./frontend/dist below.
 SEO_DIR="$PROJECT_DIR/frontend/src/seo"
-# also mirror each unpacked export here so the Django frontend (backend/) can build
-# against it. Set GEORGEAI_TEMPLATE_DIR= (empty) to skip the mirror.
-TEMPLATE_DIR="${GEORGEAI_TEMPLATE_DIR-$PROJECT_DIR/frontend/template}"
 
 # spaces in the remote path would break the remote shell commands and rsync below
 case "$REMOTE_DIR" in *" "*) printf 'GEORGEAI_REMOTE_DIR must not contain spaces\n' >&2; exit 1 ;; esac
@@ -722,7 +719,7 @@ info "project : $PROJECT_DIR"
 info "target  : $SSH_HOST:$REMOTE_DIR"
 
 # ---------------------------------------------------------------------------
-# 2. unpack export into ./site (handles a single wrapping folder)
+# 2. unpack export into ./frontend/dist (handles a single wrapping folder)
 # ---------------------------------------------------------------------------
 if [ "$NO_CONTENT" -eq 0 ] && [ -n "$ZIP" ]; then
   [ -f "$ZIP" ] || die "zip not found: $ZIP"
@@ -742,16 +739,16 @@ if [ "$NO_CONTENT" -eq 0 ] && [ -n "$ZIP" ]; then
     info "flattened wrapper folder: $(basename "$SRC")"
   fi
 
-  # validate the export is non-empty BEFORE wiping ./site, so a broken/empty
+  # validate the export is non-empty BEFORE wiping ./frontend/dist, so a broken/empty
   # archive can't destroy the currently-deployed content.
-  [ -n "$(ls -A "$SRC" 2>/dev/null)" ] || die "export is empty — ./site left untouched"
+  [ -n "$(ls -A "$SRC" 2>/dev/null)" ] || die "export is empty — ./frontend/dist left untouched"
 
   # remove the whole dir (not just *) so stale dotfiles from a prior export
   # don't survive and get re-synced; then repopulate.
   rm -rf "$SITE_DIR"
   mkdir -p "$SITE_DIR"
   cp -R "$SRC"/. "$SITE_DIR"/
-  ok "unpacked $(find "$SITE_DIR" -type f | wc -l | tr -d ' ') files into ./site"
+  ok "unpacked $(find "$SITE_DIR" -type f | wc -l | tr -d ' ') files into ./frontend/dist"
 
   # The export contains no index.html. It also ships a "Bundled Page"
   # (GeorgeAI - Portfolio.html), but that is a STALE one-off snapshot that is NOT
@@ -790,8 +787,6 @@ PY
     fi
   fi
 
-  # frontend assets + SEO layer BEFORE the mirror, so frontend/template gets
-  # the same asset- and SEO-complete content.
   apply_assets
   apply_seo
   apply_copy
@@ -807,16 +802,8 @@ PY
   apply_hero
   apply_widget
   apply_analytics
-  # mirror the unpacked content (incl. the derived index.html) into the frontend
-  # template dir so the Django backend in backend/ can build against the same export.
-  if [ -n "$TEMPLATE_DIR" ]; then
-    rm -rf "${TEMPLATE_DIR:?}"
-    mkdir -p "$TEMPLATE_DIR"
-    cp -R "$SITE_DIR"/. "$TEMPLATE_DIR"/
-    ok "mirrored into ${TEMPLATE_DIR#$PROJECT_DIR/}"
-  fi
 else
-  step "Using existing ./site (no zip)"
+  step "Using existing ./frontend/dist (no zip)"
   # keep assets + SEO layer current even on content-less redeploys
   apply_assets
   apply_seo
@@ -835,5 +822,5 @@ else
   apply_analytics
 fi
 
-[ -f "$SITE_DIR/index.html" ] || die "./site has no index.html — nothing to deploy"
-ok "content ready: ./site ($(du -sh "$SITE_DIR" | cut -f1))"
+[ -f "$SITE_DIR/index.html" ] || die "./frontend/dist has no index.html — nothing to deploy"
+ok "content ready: ./frontend/dist ($(du -sh "$SITE_DIR" | cut -f1))"
