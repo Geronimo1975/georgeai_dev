@@ -13,6 +13,8 @@ services:
     restart: unless-stopped
     env_file:
       - ./deploy/backend.env
+    volumes:
+      - ./uploads:/data/uploads   # documents of the towers; must belong to uid 10001 on the server
     expose:
       - "8000"
     networks:
@@ -31,6 +33,7 @@ services:
     volumes:
       - ./site:/usr/share/nginx/html:ro
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./uploads/ecrane:/usr/share/nginx/ecrane:ro   # only the films, never the documents
     depends_on:
       - georgeai-app
     networks:
@@ -103,7 +106,41 @@ services:
       - "traefik.http.routers.georgeai-de-www.middlewares=georgeai-de-www-redirect"
       - "traefik.http.routers.georgeai-de-www.service=georgeai"
 
+  # Qdrant vector store — the avatar's RAG serving index (towers chunk vectors).
+  # Only read when the Django app runs with AGENT_BACKEND=qdrant_n8n; Postgres
+  # stays the source of truth, so this volume is always rebuildable with
+  # `manage.py reindex_qdrant`. The Django app reaches it in-network at
+  # http://georgeai-qdrant:6333 (set that as QDRANT_URL in backend.env); the
+  # Traefik route below exposes it over HTTPS with an API key (no anonymous
+  # access) so the n8n VPS can reach it too.
+  # DNS: a qdrant.georgeai.dev A record must point at this VPS before deploy.
+  georgeai-qdrant:
+    image: qdrant/qdrant:v1.12.6   # stay within qdrant-client's >=1.12,<2 range; bump deliberately
+    container_name: georgeai-qdrant
+    restart: unless-stopped
+    environment:
+      # :? fails `up`/`config` when unset, so the store never starts open to the world
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?set QDRANT_API_KEY in /opt/georgeai/.env}
+    volumes:
+      - qdrant-storage:/qdrant/storage
+    expose:
+      - "6333"
+    networks:
+      - gethub-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=gethub_gethub-network"
+      - "traefik.http.services.georgeai-qdrant.loadbalancer.server.port=6333"
+      - "traefik.http.routers.georgeai-qdrant.rule=Host(`qdrant.georgeai.dev`)"
+      - "traefik.http.routers.georgeai-qdrant.entrypoints=websecure"
+      - "traefik.http.routers.georgeai-qdrant.tls=true"
+      - "traefik.http.routers.georgeai-qdrant.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.georgeai-qdrant.service=georgeai-qdrant"
+
 networks:
   gethub-network:
     external: true
     name: gethub_gethub-network
+
+volumes:
+  qdrant-storage:
