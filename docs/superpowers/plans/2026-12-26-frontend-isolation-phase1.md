@@ -132,19 +132,84 @@
 
 ---
 
-### Task 6: Prod cutover — compose mount + rsync target rename  *(executes only in an authorized deploy)*
+### Task 6: Prod cutover — compose mounts + rsync target rename  *(executes only in an authorized deploy)*
+
+> **Amended after the final whole-branch review (see ledger "Ruling R4").** The original
+> Task 6 renamed only the **web** nginx mount + the rsync target. But Task 5 made the **Django
+> app container** (`georgeai-app`) the server for `/console/*`: nginx `^~ /console/`
+> (nginx.conf:107) proxies *every* `/console/*` request to Django, and `console_page` returns
+> both the console shell and its SPA assets as `FileResponse`s read from
+> `settings.FRONTEND_DIR/console/…`. `georgeai-app` builds from `./backend` and today mounts
+> **only** `./uploads`, so after cutover `/opt/georgeai/frontend/dist/console/` would not exist
+> inside that container and **the whole console (shell + login + landing + assets) would 404**.
+> The marketing site is unaffected (nginx serves it from its own `frontend/dist` mount); this
+> gap is specific to the Django-served `/console/*` subtree. Fix: bind-mount the *same*
+> rsynced `frontend/dist` into `georgeai-app` at `/frontend/dist` — reuses the existing rsync
+> delivery, no second copy, and (per R4' below) needs no `backend.env` change. (Alternative not
+> taken: an nginx `location` rule serving `/console/*.{js,css,woff2}` statically and proxying
+> only the shell — rejected because it reopens the `^~ /console/` block that Task 5's R3
+> deliberately left untouched, and splits console serving across two systems.)
+>
+> **Mechanism refined at cutover (Ruling R4'), after inspecting the live container:**
+> `WORKDIR=/app` + `COPY . .` put `backend/` at `/app`, so `BASE_DIR=/app`, `ROOT_DIR=/`, and
+> the settings default `FRONTEND_DIR = ROOT_DIR/frontend/dist` = **`/frontend/dist`** in the
+> container. `printenv` on the live container shows `FRONTEND_DIR` **UNSET** (also `ASSETS_DIR`,
+> `STATIC_ROOT`; `MEDIA_ROOT=/data/uploads` from the Dockerfile). So mounting `frontend/dist` at
+> `/frontend/dist` makes the unset default resolve to the real files — **no `backend.env` edit**
+> (never touch the unreadable secrets file). `docker compose up -d` recreates both containers on
+> the volume-spec change; `nginx.conf` is untouched (it names the container path, not the host
+> dir), so no force-recreate/nginx edit.
 
 **Files:**
-- Modify: `deploy/docker-compose.yml` (`./site:/usr/share/nginx/html` → `./frontend/dist:/usr/share/nginx/html`), `deploy.sh` (rsync `"$SITE_DIR"/ → "$SSH_HOST:$REMOTE_DIR/frontend/dist/"`; the nginx.conf/compose sync lines), `deploy/backend.env` on the server (`FRONTEND_DIR=/opt/georgeai/frontend/dist`, confirm `MEDIA_ROOT`)
+- Modify: `deploy/docker-compose.yml`:
+  - **web** container: `./site:/usr/share/nginx/html` → `./frontend/dist:/usr/share/nginx/html`
+  - **app** container (`georgeai-app`): ADD `- ./frontend/dist:/frontend/dist:ro` to `volumes`
+    (alongside the existing `./uploads` mount) — the console-404 fix; `/frontend/dist` is the
+    container's unset-`FRONTEND_DIR` default (`ROOT_DIR=/` inside the container; see R4').
+  - the header comment (compose:6-8) that lists `./site` → `./frontend/dist`.
+- Modify: `deploy.sh` (rsync dest `"$SSH_HOST:$REMOTE_DIR/site/"` → `…/frontend/dist/`; the
+  `ssh mkdir "$REMOTE_DIR/site"` at the top of step 3 → `…/frontend/dist`; the header `./site`
+  doc lines folded in here; the `--help` `sed -n '9,Np'` range set to the real header length).
+  NO `nginx.conf` change, NO force-recreate change needed (compose `up -d` recreates on the
+  volume-spec change).
+- `deploy/backend.env`: **no change** — `FRONTEND_DIR` stays UNSET (verified on the live
+  container) so the default `/frontend/dist` (= the new app mount) applies;
+  `MEDIA_ROOT=/data/uploads` is baked into the Dockerfile, unchanged.
 
 **Interfaces:**
-- Consumes: `frontend/dist/` from Task 4.
-- Produces: prod nginx serves `frontend/dist/`; the Django container's `FRONTEND_DIR` matches.
+- Consumes: `frontend/dist/` from Task 4 (the rsynced build output on the server host).
+- Produces: prod nginx serves `frontend/dist/` as the web root; the Django container sees the
+  same `frontend/dist/` at `FRONTEND_DIR`, so `console_page` and `serve_frontend` resolve.
 
-- [ ] **Step 1:** Edit the compose mount + the `deploy.sh` rsync target + the `NGINX_CHANGED`/force-recreate logic so the renamed mount rebinds.
-- [ ] **Step 2: User gate** — confirm `deploy/backend.env` `FRONTEND_DIR`/`MEDIA_ROOT` with the user (unreadable from here); set them on the server. **Do not proceed without this.**
-- [ ] **Step 3: Authorized deploy** — the user explicitly authorizes a real `./deploy.sh`. It rsyncs `frontend/dist/`, re-uploads compose, force-recreates the container, runs migrate, runs its own health checks (container `/healthz`, `/api/auth/me`, apex→200, www→301).
-- [ ] **Step 4: Verify live** — `curl -sI https://georgeai.dev | head -5` (200), `curl -sI https://www.georgeai.dev/ | grep -i location` (→ apex), spot-check `/cinematic/`, `/console/`, `/pricing/`.
+**Note — the vestigial `/auth.js` Django route (final-review Minor):** `auth_js`
+(views.py) reads `settings.ASSETS_DIR` = `frontend/src/assets` (SOURCE), which the deploy
+never rsyncs (only `frontend/dist` ships). So Django's `/auth.js` route would 404
+server-side even with the dist mount. This is **not** a cutover defect: in production nginx
+serves `/auth.js` from the web root (`apply_assets` copies it into `frontend/dist`), and
+nothing proxies `/auth.js` to Django — the Django route is vestigial in the headless design.
+Leave it for a Phase 2 that makes Django the edge; do not change `ASSETS_DIR` here.
+
+- [ ] **Step 1:** Edit the **web** compose mount, ADD the **app** compose mount
+  (`- ./frontend/dist:/frontend/dist:ro`), the `deploy.sh` rsync dest + `ssh mkdir`, and fold in
+  the deferred deploy.sh header `./site` → `frontend/dist` doc updates + the `--help` range (R2
+  is now satisfiable — this task owns the remote-path rename). No `nginx.conf` change, no
+  `backend.env` change.
+- [ ] **Step 2: User gate** — authorization only. `FRONTEND_DIR` stays UNSET (verified on the
+  live container → default `/frontend/dist` applies), so there are no `backend.env` values to
+  collect. **Do not run a real deploy without the user's explicit go.**
+- [ ] **Step 3: Authorized deploy** — the user explicitly authorizes a real `./deploy.sh`. It
+  rsyncs `frontend/dist/` to the renamed remote path, re-uploads compose, `up -d` recreates
+  BOTH containers on the volume-spec change (so the new app mount attaches), runs migrate, runs
+  its own health checks (container health, `/api/auth/me`, apex→200, www→301).
+- [ ] **Step 4: Verify live** — marketing: `curl -sI https://georgeai.dev | head -5` (200),
+  `curl -sI https://www.georgeai.dev/ | grep -i location` (→ apex), spot-check `/cinematic/`,
+  `/pricing/`. **Console (proves the app-container mount worked):**
+  - `curl -sI https://georgeai.dev/console/app.js` → **200**, `content-type: application/javascript`
+  - `curl -sI https://georgeai.dev/console/app.css` → **200**, `content-type: text/css`
+  - `curl -sI https://georgeai.dev/console/fonts/<one>.woff2` → **200**
+  - `curl -sI https://georgeai.dev/console/` (anon) → **302** to `/console/login/` (a 404/500
+    here = the app container still can't see the shell file → the mount/`FRONTEND_DIR` is wrong).
+  A single `/console/` check is NOT enough — it only exercises the shell, not the asset branch.
 - [ ] **Step 5: Commit** — `git commit -m "chore(deploy): serve frontend/dist/ in production"`
 
 ---
