@@ -9,7 +9,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
-from django.core.exceptions import SuspiciousFileOperation
+from django.core.exceptions import PermissionDenied, SuspiciousFileOperation
 from django.http import FileResponse, Http404
 from django.shortcuts import render
 from django.utils._os import safe_join
@@ -55,9 +55,24 @@ def auth_js(request):
     return FileResponse(path.open("rb"), content_type="text/javascript")
 
 
+# Each MEDIA_ROOT subdir is guarded by its towers model's view permission, so a
+# staff account cannot read files it has no model-level permission for.
+_MEDIA_PERMS = {
+    "avatare": "towers.view_avatar",       # Avatar.image
+    "videoclipuri": "towers.view_video",   # Video.file
+    "turnuri": "towers.view_document",      # Document.file (upload_path)
+}
+
+
 @staff_member_required
 def staff_file(request, path):
-    """An uploaded document, for signed-in staff only."""
+    """An uploaded file, for signed-in staff with the matching model permission."""
+    prefix = path.strip("/").split("/", 1)[0]
+    perm = _MEDIA_PERMS.get(prefix)
+    if perm is None:
+        raise Http404("Not found")          # unknown subdir: don't confirm it exists
+    if not request.user.has_perm(perm):
+        raise PermissionDenied
     try:
         full = Path(safe_join(str(settings.MEDIA_ROOT), path))
     except SuspiciousFileOperation:
