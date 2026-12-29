@@ -15,6 +15,12 @@ class AgentThrottle(AnonRateThrottle):
     scope = "agent"
 
 
+class AgentReadThrottle(AnonRateThrottle):
+    """Modest per-IP cap on the unauthenticated GET reads (one call per page
+    load, so generous) — defence in depth in case no edge limit covers them."""
+    scope = "agent_read"
+
+
 def clean(value, size):
     return re.sub(r"\s+", " ", str(value or "")).strip()[:size]
 
@@ -52,7 +58,7 @@ def place(path):
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])
-@throttle_classes([])
+@throttle_classes([AgentReadThrottle])
 def info(request):
     """What the avatar on a page shows before anyone asks: name, picture, prepared questions."""
     lang = clean(request.query_params.get("lang"), 5)
@@ -77,7 +83,7 @@ def info(request):
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])
-@throttle_classes([])
+@throttle_classes([AgentReadThrottle])
 def screens(request):
     """Which rooms have a screen and what runs on it: {tower: {floor number: {...}}}."""
     out = {}

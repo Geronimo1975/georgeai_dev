@@ -113,7 +113,10 @@ def _clean(text):
     """Strip Markdown and whitespace, then cap at a length that reads aloud."""
     text = re.sub(r"\s+", " ", re.sub(r"\*\*|__|`|^[#*-]+\s*", "", text, flags=re.M)).strip()
     if len(text) > 900:
-        text = re.sub(r"[^.!?؟]*$", "", text[:900]).strip()
+        head = text[:900]
+        # trim back to the last sentence end; if the slice has none, hard-cut
+        # rather than let the regex eat the whole answer and return ""
+        text = re.sub(r"[^.!?؟]*$", "", head).strip() or head.rstrip()
     return text
 
 

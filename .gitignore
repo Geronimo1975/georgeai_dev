@@ -172,7 +172,7 @@ venv.bak/
 # tree, never via git. Tracking them meant ~99 MB of regenerated binaries
 # churning on every deploy — including the mp4s deploy.sh itself rewrites with
 # ffmpeg +faststart. Edit the sources instead: the design-tool export,
-# frontend/src/{seo,brand,images,pages}/, backend/assets/ or deploy.sh.
+# frontend/src/{seo,brand,images,pages,assets,hero}/ or deploy.sh.
 /frontend/dist/
 
 # Django backend

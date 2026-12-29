@@ -173,6 +173,7 @@ REST_FRAMEWORK = {
         "auth_login": env("THROTTLE_AUTH_LOGIN", default="10/min"),
         "auth_signup": env("THROTTLE_AUTH_SIGNUP", default="5/hour"),
         "agent": env("THROTTLE_AGENT", default="6/min"),
+        "agent_read": env("THROTTLE_AGENT_READ", default="60/min"),
     },
 }
 

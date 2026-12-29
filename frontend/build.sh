@@ -315,8 +315,9 @@ apply_prune() {
   [ -n "$removed" ] && ok "pruned from web root:$removed"
 
   # surface anything new the next export drops in, without deleting it
-  local known=" index.html GeorgeAI.dc.html assets services blog pricing about work console \
-auth.js audit.js support.js services-data.js legal-data.js responsive.css \
+  local known=" index.html GeorgeAI.dc.html assets services blog pricing about work console cinematic avatar \
+auth.js audit.js analytics.js avatar.js support.js services-data.js legal-data.js responsive.css idn-type.css \
+hero-motion.css hero-motion.js hero-cinema.css hero-cinema.js \
 robots.txt sitemap.xml robots-de.txt sitemap-de.xml llms.txt favicon.svg \
 favicon.ico favicon-32.png apple-touch-icon.png logo-mark.png logo-mark-ink.png logo-512.png "
   local entry unexpected=""
