@@ -2,7 +2,7 @@
 # Merged under each language dictionary by translate.py; a key in de.py/fr.py/ro.py/ar.py wins.
 T = {
 "de": {
-    "Answers are written by an AI and can be wrong. Please do not enter personal data.": "Die Antworten schreibt eine KI, sie können Fehler enthalten. Bitte geben Sie keine personenbezogenen Daten ein.",
+    "Answers are written by an AI and can be wrong. Your questions are not stored. If you leave contact details in the contact form, they are stored so George can reply.": "Die Antworten schreibt eine KI, sie können Fehler enthalten. Ihre Fragen werden nicht gespeichert. Wenn Sie im Kontaktformular Kontaktdaten hinterlassen, werden diese gespeichert, damit George antworten kann.",
     "Privacy policy": "Datenschutz",
     "Every tower is an agent that works for you.": "Jeder Turm ist ein Agent, der für Sie arbeitet.",
     "Pick a tower and ride up the floors to see what happens inside.": "Wählen Sie einen Turm und fahren Sie durch die Etagen, um zu sehen, was drinnen passiert.",
@@ -115,7 +115,7 @@ T = {
     "Photorealistic skyline, rooms and guide are AI-generated.": "Skyline, Räume und Guide sind KI-generiert.",
 },
 "fr": {
-    "Answers are written by an AI and can be wrong. Please do not enter personal data.": "Les réponses sont rédigées par une IA et peuvent contenir des erreurs. Merci de ne pas saisir de données personnelles.",
+    "Answers are written by an AI and can be wrong. Your questions are not stored. If you leave contact details in the contact form, they are stored so George can reply.": "Les réponses sont rédigées par une IA et peuvent contenir des erreurs. Vos questions ne sont pas conservées. Si vous laissez vos coordonnées dans le formulaire de contact, elles sont enregistrées afin que George puisse vous répondre.",
     "Privacy policy": "Confidentialité",
     "Every tower is an agent that works for you.": "Chaque tour est un agent qui travaille pour vous.",
     "Pick a tower and ride up the floors to see what happens inside.": "Choisissez une tour et montez les étages pour voir ce qui se passe à l'intérieur.",
@@ -228,7 +228,7 @@ T = {
     "Photorealistic skyline, rooms and guide are AI-generated.": "La skyline, les pièces et le guide sont générés par IA.",
 },
 "ro": {
-    "Answers are written by an AI and can be wrong. Please do not enter personal data.": "Răspunsurile sunt scrise de un AI și pot conține greșeli. Vă rugăm să nu introduceți date personale.",
+    "Answers are written by an AI and can be wrong. Your questions are not stored. If you leave contact details in the contact form, they are stored so George can reply.": "Răspunsurile sunt scrise de un AI și pot conține greșeli. Întrebările dumneavoastră nu sunt stocate. Dacă lăsați date de contact în formularul de contact, acestea sunt stocate pentru ca George să vă poată răspunde.",
     "Privacy policy": "Confidențialitate",
     "Every tower is an agent that works for you.": "Fiecare turn este un agent care lucrează pentru dvs.",
     "Pick a tower and ride up the floors to see what happens inside.": "Alegeți un turn și urcați pe etaje, ca să vedeți ce se întâmplă înăuntru.",
@@ -341,7 +341,7 @@ T = {
     "Photorealistic skyline, rooms and guide are AI-generated.": "Panorama, camerele și ghidul sunt generate cu AI.",
 },
 "ar": {
-    "Answers are written by an AI and can be wrong. Please do not enter personal data.": "يكتب الذكاء الاصطناعي هذه الإجابات وقد تحتوي على أخطاء. يُرجى عدم إدخال بيانات شخصية.",
+    "Answers are written by an AI and can be wrong. Your questions are not stored. If you leave contact details in the contact form, they are stored so George can reply.": "يكتب الذكاء الاصطناعي هذه الإجابات وقد تحتوي على أخطاء. لا يتم تخزين أسئلتك. إذا تركت بيانات التواصل في نموذج الاتصال، فسيتم تخزينها حتى يتمكن جورج من الرد عليك.",
     "Privacy policy": "سياسة الخصوصية",
     "Every tower is an agent that works for you.": "كل برج هو وكيل ذكي يعمل من أجلك.",
     "Pick a tower and ride up the floors to see what happens inside.": "اختر برجًا واصعد بين الطوابق لترى ما يحدث في الداخل.",

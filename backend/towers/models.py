@@ -38,6 +38,8 @@ class Tower(models.Model):
     active = models.BooleanField("pornit", default=True, help_text="Oprit: avatarul nu mai răspunde în acest turn.")
     avatar = models.ForeignKey(Avatar, models.SET_NULL, null=True, blank=True, verbose_name="avatar")
     daily_limit = models.PositiveIntegerField("întrebări pe zi", default=60)
+    lead_form = models.BooleanField("formular de contact în acest turn", default=True,
+                                    help_text="Oprit: avatarul din acest turn nu mai propune formularul de contact.")
 
     class Meta:
         verbose_name, verbose_name_plural = "turn", "turnuri"
@@ -243,3 +245,95 @@ class Usage(models.Model):
     class Meta:
         verbose_name, verbose_name_plural = "întrebare (fără text)", "folosire"
         ordering = ["-created_at"]
+
+
+# The lead form's texts, one copy per site language. A blank field means "use the
+# built-in default" (towers/leads.py DEFAULTS), so the panel only needs to override
+# what it wants to change. Keys are shared with the frontend and the API response.
+LEAD_TEXT_KEYS = ("invite", "title", "name", "email", "phone", "message", "consent", "submit", "success", "error")
+
+
+class LeadSettings(models.Model):
+    """Singleton: the global on/off switch for the whole lead-capture flow."""
+    singleton = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    enabled = models.BooleanField("formular de contact pornit", default=True,
+                                  help_text="Oprit peste tot: avatarul nu mai propune niciodată formularul de contact și endpointul respinge trimiterile.")
+
+    class Meta:
+        verbose_name = verbose_name_plural = "formular de contact (setări)"
+
+    def __str__(self):
+        return "Formular de contact"
+
+    def save(self, *args, **kwargs):
+        self.singleton = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        """The one row; created on first use so the flow has a stable default (on)."""
+        return cls.objects.get_or_create(pk=1)[0]
+
+
+class LeadText(models.Model):
+    """Per-language overrides of the lead-form texts. Blank fields fall back to code defaults."""
+    lang = models.CharField("limbă", max_length=2, choices=Faq.LANGS, unique=True)
+    invite = models.CharField("invitație", max_length=240, blank=True, help_text="Propoziția care propune formularul.")
+    title = models.CharField("titlu formular", max_length=120, blank=True)
+    name = models.CharField("etichetă: nume", max_length=80, blank=True)
+    email = models.CharField("etichetă: e-mail", max_length=80, blank=True)
+    phone = models.CharField("etichetă: telefon", max_length=80, blank=True)
+    message = models.CharField("etichetă: mesaj", max_length=120, blank=True)
+    consent = models.TextField("text consimțământ", max_length=600, blank=True)
+    submit = models.CharField("buton trimite", max_length=80, blank=True)
+    success = models.CharField("mesaj de succes", max_length=240, blank=True)
+    error = models.CharField("mesaj de eroare", max_length=240, blank=True)
+
+    class Meta:
+        verbose_name, verbose_name_plural = "text formular (o limbă)", "texte formular"
+        ordering = ["lang"]
+
+    def __str__(self):
+        return self.get_lang_display()
+
+
+class Lead(models.Model):
+    """A visitor who asked to be contacted through the tower agent. Kept even if
+    email/n8n delivery fails, so a lead is never lost."""
+    class Status(models.TextChoices):
+        NEW = "new", "nou"
+        CONTACTED = "contacted", "contactat"
+        CLOSED = "closed", "închis"
+
+    class Delivery(models.TextChoices):
+        SKIPPED = "skipped", "neconfigurat"
+        SENT = "sent", "trimis"
+        FAILED = "failed", "eșuat"
+
+    created_at = models.DateTimeField("primit", auto_now_add=True, db_index=True)
+    name = models.CharField("nume", max_length=120, blank=True)
+    email = models.EmailField("e-mail", max_length=254, blank=True)
+    phone = models.CharField("telefon", max_length=40, blank=True)
+    message = models.TextField("mesaj", max_length=2000, blank=True)
+    lang = models.CharField("limbă", max_length=5, blank=True)
+    tower = models.ForeignKey(Tower, models.SET_NULL, null=True, blank=True, verbose_name="turn")
+    floor = models.ForeignKey(Floor, models.SET_NULL, null=True, blank=True, verbose_name="etaj")
+    room = models.CharField("cameră (slug)", max_length=40, blank=True)
+    level = models.CharField("nivel", max_length=4, blank=True)
+    source = models.CharField("sursă/pagină", max_length=200, blank=True)
+    consent = models.BooleanField("a consimțit", default=False)
+    consent_at = models.DateTimeField("când a consimțit", null=True, blank=True)
+    consent_text = models.CharField("textul consimțământului arătat", max_length=600, blank=True)
+    status = models.CharField("stare", max_length=10, choices=Status, default=Status.NEW)
+    email_status = models.CharField("e-mail către George", max_length=10, choices=Delivery, default=Delivery.SKIPPED, editable=False)
+    email_note = models.CharField("detaliu e-mail", max_length=240, blank=True, editable=False)
+    n8n_status = models.CharField("n8n", max_length=10, choices=Delivery, default=Delivery.SKIPPED, editable=False)
+    n8n_note = models.CharField("detaliu n8n", max_length=240, blank=True, editable=False)
+    admin_note = models.TextField("notiță internă", blank=True)
+
+    class Meta:
+        verbose_name, verbose_name_plural = "contact (lead)", "contacte (leads)"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name or self.email or self.phone or 'contact'} · {self.created_at:%Y-%m-%d}"

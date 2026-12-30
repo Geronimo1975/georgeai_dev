@@ -134,24 +134,96 @@ function greet() {
 function chips() {
   const f = F[room], q = f.talk ? [] : [[S.what, `${f.t}. ${f.p}`]];
   [0, 2, 4].forEach(i => FAQ[i] && q.push(FAQ[i]));
-  const list = q.map(([t, a]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { b.disabled = true; say(t, 1); setTimeout(() => { say(a); nod = 1; speak(a); }, 350); }; return b; });
+  const list = q.map(([t, a]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { b.disabled = true; const here = heading; say(t, 1); setTimeout(() => { say(a); nod = 1; speak(a); if (heading === here) maybeOffer(jsWantsContact(t) || jsWantsContact(a)); }, 350); }; return b; });
   const c = document.createElement('a'); c.href = $('d-book').href; c.textContent = $('d-book').textContent; $('d-asks').replaceChildren(...list, c);
 }
 /* Shown only when a configured endpoint fails twice. Kept here, not in the HTML: crawlers and AI assistants read hidden markup as page text. */
 const PERSONAL = { en: 'George is the best person to answer that. Write to him and he will reply personally.', de: 'Das beantwortet Ihnen George am besten persönlich. Schreiben Sie ihm, er meldet sich bei Ihnen.',
   fr: 'George est le mieux placé pour vous répondre. Écrivez-lui, il vous répondra personnellement.', ro: 'La asta vă răspunde cel mai bine George. Scrieți-i și vă răspunde personal.', ar: 'جورج هو أفضل من يجيبك عن ذلك. راسله وسيرد عليك شخصيًا.' };
+/* ---------- the contact form: offered once per visit when the visitor shows buying interest ---------- */
+/* The lead config (enabled + the localized texts) comes from an /api/agent answer and is kept across rooms.
+   A suggested-question chip is answered client-side without the backend; if no answer has arrived yet, the
+   config is fetched once with GET /api/agent/lead?room=…&lang=… (read-only, no personal data). */
+let leadCfg = null, leadShown = false;
+const INTEREST = {   // mirrors leads.py: cost/price, timing/duration, start/order/book, contact. Substring match over our own (page-language) copy.
+  en: ['cost', 'price', 'pricing', 'quote', 'how much', 'fee', 'charge', 'rate', 'budget', 'how long', 'duration', 'timeline', 'deadline', 'delivery', 'turnaround', 'when', 'start', 'begin', 'order', 'book', 'schedule', 'call', 'appointment', 'hire', 'contact', 'reach', 'get in touch', 'talk to', 'speak'],
+  de: ['kosten', 'kostet', 'preis', 'angebot', 'teuer', 'pauschale', 'budget', 'tarif', 'rabatt', 'wie lange', 'dauer', 'dauert', 'wann', 'frist', 'lieferzeit', 'starten', 'loslegen', 'beginn', 'bestellen', 'buchen', 'termin', 'anfrage', 'beauftragen', 'gespräch', 'kontakt', 'anrufen', 'rückruf'],
+  fr: ['prix', 'coût', 'coute', 'combien', 'tarif', 'devis', 'budget', 'délai', 'delai', 'durée', 'duree', 'quand', 'commencer', 'démarrer', 'commander', 'réserver', 'rendez-vous', 'appel', 'contacter', 'joindre', 'rappeler', 'parler'],
+  ro: ['preț', 'pret', 'cost', 'costă', 'costa', 'cât', 'cat', 'tarif', 'ofertă', 'oferta', 'buget', 'reducere', 'durează', 'dureaza', 'durată', 'durata', 'termen', 'când', 'cand', 'începe', 'incepe', 'livrare', 'comand', 'rezerv', 'programare', 'întâlnire', 'intalnire', 'apel', 'contact', 'contacta', 'sună', 'suna', 'vorbi', 'legătura', 'legatura'],
+  ar: ['سعر', 'تكلفة', 'كم', 'عرض', 'ميزانية', 'مدة', 'متى', 'مهلة', 'تسليم', 'ابدأ', 'بدء', 'حجز', 'طلب', 'موعد', 'اتصال', 'تواصل', 'اتصل', 'راسلني'],
+};
+function jsWantsContact(t) {   // does this question or answer signal buying interest? (chip text is always in the page language)
+  t = (t || '').toLowerCase();
+  if (t.includes('€')) return true;
+  return (INTEREST[lang] || INTEREST.en).some(w => t.includes(w));
+}
+async function maybeOffer(interested) {   // show the form once, only when the lead config is known and switched on
+  if (leadShown || !interested) return;
+  const here = heading, slug = A[cur] && A[cur].id;
+  if (!leadCfg && slug) {   // a suggested-question button answered in the browser: ask the backend for the switch and texts once
+    try { const q = await fetch('/api/agent/lead?room=' + encodeURIComponent(slug) + '&lang=' + encodeURIComponent(lang), { signal: AbortSignal.timeout(8000) }); if (q.ok) leadCfg = await q.json(); } catch {}
+  }
+  if (heading !== here || leadShown || !leadCfg || !leadCfg.enabled) return;
+  showLeadForm();
+}
+function showLeadForm() {
+  if (leadShown || !leadCfg || !leadCfg.enabled) return;
+  leadShown = true;   // set before building: it is now shown for this visit, and never offered a second time
+  const c = leadCfg, log = $('d-log'), note = $('d-note').querySelector('a'), slug = A[cur].id, level = room;
+  const wrap = document.createElement('div'); wrap.className = 'd-lead';
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'd-lead-x'; x.textContent = '\u00d7'; x.setAttribute('aria-label', PLAY[1]);   // PLAY[1] = localized "Close"
+  x.onclick = () => { wrap.remove(); ($('d-ask').hidden ? $('d-back') : $('d-ask').elements.q).focus({ preventScroll: true }); };
+  const invite = document.createElement('p'); invite.className = 'd-lead-invite'; invite.textContent = c.invite || c.title || '';
+  const form = document.createElement('form'); form.className = 'd-lead-form'; form.noValidate = true; form.setAttribute('aria-label', c.title || c.invite || '');
+  const field = (name, label, type, extra) => {
+    const d = document.createElement('div'); d.className = 'd-lead-field';
+    const l = document.createElement('label'); l.htmlFor = 'ld-' + name; l.textContent = label;
+    const el = document.createElement(type === 'textarea' ? 'textarea' : 'input'); el.id = 'ld-' + name; el.name = name;
+    if (type !== 'textarea') el.type = type; Object.assign(el, extra || {}); d.append(l, el); return d;
+  };
+  const nameF = field('name', c.name || 'Name', 'text', { autocomplete: 'name', maxLength: 120 });
+  const emailF = field('email', c.email || 'Email', 'email', { autocomplete: 'email', inputMode: 'email', maxLength: 254 });
+  const phoneF = field('phone', c.phone || 'Phone', 'tel', { autocomplete: 'tel', inputMode: 'tel', maxLength: 40 });
+  const msgF = field('message', c.message || 'Message', 'textarea', { rows: 2, maxLength: 2000 });
+  const hp = document.createElement('input'); hp.name = 'website'; hp.className = 'd-lead-hp'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');   // honeypot: people never see or tab to it
+  const consent = document.createElement('label'); consent.className = 'd-lead-consent';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'consent'; cb.required = true;   // unticked by default
+  const ctext = document.createElement('span'); ctext.textContent = (c.consent || '') + ' ';
+  const link = document.createElement('a'); link.href = note ? note.getAttribute('href') : '/cinematic/legal/#privacy'; link.textContent = note ? note.textContent.trim() : 'Privacy policy'; link.target = '_blank'; link.rel = 'noopener';
+  ctext.append(link); consent.append(cb, ctext);
+  const submit = document.createElement('button'); submit.type = 'submit'; submit.className = 'btn d-lead-submit'; submit.textContent = c.submit || 'Send';
+  const msg = document.createElement('p'); msg.className = 'd-lead-msg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+  form.append(nameF, emailF, phoneF, msgF, hp, consent, submit, msg);
+  wrap.append(x, invite, form); log.append(wrap); log.scrollTop = log.scrollHeight;
+  if (!touch) emailF.querySelector('input').focus({ preventScroll: true });
+  const emailEl = emailF.querySelector('input'), phoneEl = phoneF.querySelector('input');
+  form.onsubmit = async ev => {
+    ev.preventDefault(); msg.textContent = ''; emailEl.setAttribute('aria-invalid', 'false'); phoneEl.setAttribute('aria-invalid', 'false');
+    const email = emailEl.value.trim(), phone = phoneEl.value.trim();
+    if (!cb.checked) { cb.focus(); msg.textContent = c.error || ''; return; }
+    if (!email && !phone) { emailEl.setAttribute('aria-invalid', 'true'); phoneEl.setAttribute('aria-invalid', 'true'); emailEl.focus(); msg.textContent = c.error || ''; return; }   // email OR phone, checked client-side too
+    submit.disabled = true;   // no double submit
+    const body = JSON.stringify({ name: nameF.querySelector('input').value.trim(), email, phone, message: msgF.querySelector('textarea').value.trim(), consent: true, consent_text: c.consent || '', lang, room: slug, level, source: location.pathname + location.hash, website: hp.value });
+    try {
+      const r = await fetch('/api/agent/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(20000) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { const ok = document.createElement('p'); ok.className = 'd-lead-done'; ok.textContent = j.message || c.success || ''; wrap.replaceChildren(ok); log.scrollTop = log.scrollHeight; }
+      else { msg.textContent = j.error || c.error || ''; submit.disabled = false; }   // keep the inputs, let them retry
+    } catch { msg.textContent = c.error || ''; submit.disabled = false; }
+  };
+}
 const askAgent = async body => {   // 20 s per try, one retry; a refusal (switched off, over the limit) is final
   for (let n = 0; ; n++) try {
     const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(20000) });
     if (r.status >= 400 && r.status < 500) n = 1;
-    const a = String((await r.json()).answer || ''); if (!r.ok || !a) throw 0; return a;
+    const j = await r.json(); if (!r.ok || !String(j.answer || '')) throw 0; return j;   // the whole object: {answer, lead?, offer_contact?}
   } catch (e) { if (n) throw e; await new Promise(f => setTimeout(f, 800)); }
 };
 $('d-ask').onsubmit = async e => {
   e.preventDefault(); const i = e.target.elements.q, q = i.value.trim(), log = $('d-log'), here = heading; if (!q || log.querySelector('.wait')) return;
-  const history = [...log.children].slice(-6).map(p => ({ me: p.className === 'me', text: p.textContent })); i.value = ''; say(q, 1); hush(); say('…'); log.lastChild.className = 'wait';
+  const history = [...log.children].filter(el => el.tagName === 'P').slice(-6).map(p => ({ me: p.className === 'me', text: p.textContent })); i.value = ''; say(q, 1); hush(); say('…'); log.lastChild.className = 'wait';   // only the chat lines, never the lead form
   const done = () => { log.querySelector('.wait')?.remove(); return heading === here; };   // the visitor may have left the room meanwhile
-  try { const a = await askAgent(JSON.stringify({ room: A[cur].id, level: room, floor: F[room].t, lang, question: q, history })); if (done()) { say(a); nod = 1; speak(a); } }
+  try { const j = await askAgent(JSON.stringify({ room: A[cur].id, level: room, floor: F[room].t, lang, question: q, history, lead_offered: leadShown })); if (j.lead) leadCfg = j.lead; if (done()) { say(j.answer); nod = 1; speak(j.answer); maybeOffer(!!j.offer_contact); } }
   catch { if (done()) { say(PERSONAL[lang] || PERSONAL.en); } }   // the field stays: the next question may work again
 };
 $('d-sound').onclick = e => { sound = !sound; e.currentTarget.setAttribute('aria-pressed', sound); if (!sound && !audio.paused) hush(); video.muted = !sound || video.loop; };
