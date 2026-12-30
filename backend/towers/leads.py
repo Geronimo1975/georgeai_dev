@@ -127,32 +127,24 @@ def should_offer(tower, question, lang, cannot_answer, already_offered):
 # phrase lists per language: cost/price/offer, timing/duration/when-to-start,
 # how-to-start/order/book-a-call, and wanting to be contacted.
 # --------------------------------------------------------------------------
-INTEREST_WORDS = {
-    "de": ["kosten", "kostet", "preis", "preise", "preislich", "angebot", "angebote", "teuer", "pauschale",
-           "budget", "tarif", "rabatt", "wie lange", "dauer", "dauert", "wann", "frist", "lieferzeit",
-           "liefern", "starten", "loslegen", "beginnen", "beginn", "bestellen", "buchen", "termin",
-           "anfrage", "beauftragen", "gespräch", "kontakt", "kontaktieren", "melden", "erreichen",
-           "anrufen", "zurückrufen", "rückruf"],
-    "en": ["cost", "costs", "price", "pricing", "quote", "how much", "fee", "fees", "charge", "rate",
-           "rates", "budget", "how long", "duration", "timeline", "deadline", "delivery", "turnaround",
-           "when", "start", "started", "begin", "order", "book", "booking", "sign up", "schedule",
-           "call", "appointment", "hire", "proceed", "next step", "contact", "reach", "get in touch",
-           "talk to", "speak", "email me", "call me"],
-    "fr": ["prix", "coût", "coûte", "coute", "combien", "tarif", "tarifs", "devis", "budget", "délai",
-           "delai", "durée", "duree", "combien de temps", "quand", "commencer", "démarrer", "demarrer",
-           "commander", "réserver", "reserver", "rendez-vous", "rendez vous", "appel", "contacter",
-           "joindre", "rappeler", "parler", "prendre contact"],
-    "ro": ["preț", "pret", "prețul", "pretul", "cost", "costă", "costa", "cât", "cat", "tarif", "ofertă",
-           "oferta", "buget", "reducere", "cât durează", "cat dureaza", "durată", "durata", "termen",
-           "când", "cand", "începe", "incepe", "livrare", "comand", "comanda", "rezerv", "programare",
-           "întâlnire", "intalnire", "apel", "contract", "contact", "contacta", "sună", "suna", "scrie",
-           "vorbi", "legătura", "legatura"],
+INTEREST_WORDS = {   # specific phrases only: price/cost, duration, how to start, quote, contact. Whole words/phrases.
+    "en": ["cost", "costs", "price", "prices", "pricing", "quote", "quoted", "how much", "how long", "duration",
+           "how to start", "how do i start", "how can i start", "get started", "contact me", "contact you",
+           "get in touch", "call me", "reach you", "book a call"],
+    "de": ["kosten", "kostet", "preis", "preise", "angebot", "wie lange", "wie viel kostet", "wie starte ich",
+           "wie fange ich an", "wie kann ich starten", "kontaktieren", "kontakt aufnehmen", "rufen sie mich", "zurückrufen"],
+    "fr": ["prix", "coût", "coûte", "coute", "combien coûte", "combien coute", "combien ça coûte", "devis",
+           "combien de temps", "durée", "duree", "comment commencer", "comment démarrer", "me contacter",
+           "vous contacter", "contactez-moi", "prendre contact"],
+    "ro": ["preț", "pret", "prețul", "pretul", "cost", "costă", "costa", "cât costă", "cat costa", "ofertă", "oferta",
+           "cât durează", "cat dureaza", "durată", "durata", "cum încep", "cum incep", "cum pot începe", "cum să încep",
+           "contactați-mă", "contactati-ma", "mă contactați", "ma contactati"],
+    "ar": ["سعر", "السعر", "أسعار", "تكلفة", "التكلفة", "كم التكلفة", "كم تكلفة", "عرض سعر", "كم يستغرق",
+           "كم من الوقت", "المدة", "كيف أبدأ", "كيف ابدأ", "تواصل معي", "اتصل بي", "راسلني"],
 }
-INTEREST_SUB = {   # Arabic: substring match (no Latin word boundaries)
-    "ar": ["سعر", "تكلفة", "كم", "عرض", "ميزانية", "مدة", "متى", "كم من الوقت", "مهلة", "تسليم", "ابدأ",
-           "بدء", "حجز", "طلب", "موعد", "اتصال", "تواصل", "اتصل", "راسلني"],
-}
-_INTEREST_RE = {lang: re.compile(r"\b(" + "|".join(re.escape(w) for w in words) + r")\b", re.IGNORECASE)
+_LETTER = r"[^\W_]"   # a letter or digit in any script
+_INTEREST_RE = {lang: re.compile(r"(?<!" + _LETTER + r")(" + "|".join(re.escape(w) for w in words) + r")(?!" + _LETTER + r")",
+                                re.IGNORECASE)
                 for lang, words in INTEREST_WORDS.items()}
 
 
@@ -168,9 +160,6 @@ def wants_contact(text, lang):
         pattern = _INTEREST_RE.get(one)
         if pattern and pattern.search(low):
             return True
-        for sub in INTEREST_SUB.get(one, ()):
-            if sub in text:
-                return True
     return False
 
 

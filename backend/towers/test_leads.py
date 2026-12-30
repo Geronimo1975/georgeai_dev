@@ -22,11 +22,11 @@ class InterestTests(Base):
         wanted = [
             ("de", "Was kostet das Telefon Paket?"),
             ("de", "Wie lange dauert ein Projekt?"),
-            ("de", "Ich möchte einen Termin buchen."),
+            ("de", "Wie kann ich starten? Bitte kontaktieren Sie mich."),
             ("en", "How much does this cost?"),
             ("en", "Can you give me a quote and when can you start?"),
             ("fr", "Quel est le prix et le délai ?"),
-            ("fr", "Je voudrais prendre rendez-vous."),
+            ("fr", "Comment commencer ? Je voudrais vous contacter."),
             ("ro", "Cât costă și cât durează?"),
             ("ro", "Vreau să vă contactez pentru o ofertă."),
             ("ar", "كم تكلفة هذه الخدمة ومتى تبدأ؟"),
@@ -42,6 +42,39 @@ class InterestTests(Base):
 
     def test_currency_symbol_counts_as_interest(self):
         self.assertTrue(wants_contact("Ist das Paket 690 € pro Monat?", "de"))
+
+    def test_suggested_question_chips_in_every_language(self):
+        """The room chips (frontend/src/pages/cinematic/<lang>/index.html #faq, indices 0, 2, 4, plus "What happens here?")."""
+        chips = {
+            "en": (["How long does a typical project take?", "What does it cost?"],
+                   ["What happens here?", "Is my data safe?"]),
+            "de": (["Wie lange dauert ein typisches Projekt?", "Was kostet es?"],
+                   ["Was passiert hier?", "Sind meine Daten sicher?"]),
+            "fr": (["Combien de temps dure un projet type ?", "Combien ça coûte ?"],
+                   ["Que se passe-t-il ici ?", "Mes données sont-elles en sécurité ?"]),
+            "ro": (["Cât durează un proiect tipic?", "Cât costă?"],
+                   ["Ce se întâmplă aici?", "Datele mele sunt în siguranță?"]),
+            "ar": (["كم يستغرق المشروع عادةً؟", "كم التكلفة؟"],
+                   ["ماذا يحدث هنا؟", "هل بياناتي آمنة؟"]),
+        }
+        for lang, (yes, no) in chips.items():
+            for text in yes:
+                self.assertTrue(wants_contact(text, lang), f"{lang}: chip should trigger: {text!r}")
+            for text in no:
+                self.assertFalse(wants_contact(text, lang), f"{lang}: chip should not trigger: {text!r}")
+
+    def test_broad_single_words_no_longer_trigger(self):
+        for lang, text in [("en", "When do you reply?"), ("en", "Can I call later about the rate?"),
+                           ("en", "Let us start with the basics of what you do"),
+                           ("de", "Wann sind Sie erreichbar?"), ("fr", "Quand puis-je vous appeler ?"),
+                           ("ro", "Câte limbi vorbiți?"), ("ro", "Când lucrați?"),
+                           ("ar", "كم لغة تتحدث؟"), ("ar", "متى تعملون؟"), ("ar", "ما هو العرض التقديمي؟")]:
+            self.assertFalse(wants_contact(text, lang), f"{lang}: broad word should not trigger: {text!r}")
+
+    def test_word_boundaries(self):
+        self.assertFalse(wants_contact("The costume is nice", "en"))
+        self.assertFalse(wants_contact("Ein Preisschild", "de"))
+        self.assertTrue(wants_contact("What is the price?", "en"))
 
     def test_texts_fall_back_to_defaults_then_override(self):
         self.assertEqual(lead_texts("de")["submit"], DEFAULTS["de"]["submit"])

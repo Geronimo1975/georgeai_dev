@@ -154,7 +154,7 @@ def fix(html):
 pages = {}
 # ---- HOME
 home = frag('hero') + SAND + frag('stats') + MARQ + HOW + SVCGRID + WORK4 + FAQ + FAQ_LD + cta_strip('Find out what AI can automate in your business. Free.', 'Enter your website. In a few minutes you get a report: where you lose enquiries, what AI could handle, and what it would cost. No call required.')
-pages['index.html'] = head('GeorgeAI: Your business, running while you sleep', 'Practical AI automation for German trades, clinics and service firms. n8n workflows, AI agents, AI visibility and web systems. Live in about two weeks. Free visibility audit.', '', extra_js=f'<link rel="stylesheet" href="{BASE}assets/district/district.css?v=7">\n<script src="{BASE}assets/district/district.js?v=12" defer></script>\n') + nav(None) + fix(home) + '\n</main>\n\n' + footer()
+pages['index.html'] = head('GeorgeAI: Your business, running while you sleep', 'Practical AI automation for German trades, clinics and service firms. n8n workflows, AI agents, AI visibility and web systems. Live in about two weeks. Free visibility audit.', '', extra_js=f'<link rel="stylesheet" href="{BASE}assets/district/district.css?v=8">\n<script src="{BASE}assets/district/district.js?v=13" defer></script>\n') + nav(None) + fix(home) + '\n</main>\n\n' + footer()
 
 # ---- SERVICES
 pil = frag('pillars').replace('<article class="pillar reveal" data-tilt>', '<article class="pillar reveal" data-tilt id="automation">', 1)
