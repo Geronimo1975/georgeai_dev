@@ -2,6 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+
+## Rules for agents (read first — 2027-01-01)
+
+- **Never run `deploy.sh`** (it is frozen; deploys go through GitHub Actions from `main`). Never set `ALLOW_LOCAL_DEPLOY`.
+- **Never change the VPS** (`ssh macbook-air`, `root@85.215.69.83`, rsync, docker on the server). Read-only inspection only when George asks.
+- **One task = one branch + one git worktree** (`.claude/worktrees/<task>`). Do not work in the main checkout, and do not leave uncommitted work behind.
+- **Open a pull request** for every change; nothing reaches production except through a merge to `main`.
+
 ## What this repo is
 
 Deployment pipeline + backend for **georgeai.dev**, George's portfolio site. The site's HTML is designed/exported elsewhere (a design tool producing a `.zip`); this repo unpacks it, ships it to a VPS, and serves it. It has two halves:

@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# ---- FROZEN (2027-01-01): deploys go through GitHub Actions from main ----
+# Running this from a working tree ships uncommitted files to production and has
+# already overwritten live code once. Override only deliberately, by George.
+if [ "${ALLOW_LOCAL_DEPLOY:-}" != "1" ]; then
+  echo "deploy.sh is frozen: Deploys go through GitHub Actions from main." >&2
+  echo "Set ALLOW_LOCAL_DEPLOY=1 only if George explicitly asked for a local deploy." >&2
+  exit 1
+fi
 #
 # deploy.sh — georgeai.de deployment pipeline (georgeai.dev is suspended; see config below)
 #
@@ -32,7 +40,7 @@ PROD_HOSTS=("georgeai.de")
 PROD_REDIRECT_HOSTS=("www.georgeai.de")
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
-  sed -n '9,18p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '17,26p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 fi
 
