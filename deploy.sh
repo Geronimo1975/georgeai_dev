@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # ---- FROZEN (2027-01-01): deploys go through GitHub Actions from main ----
+# Production deploys: merge to main -> .github/workflows/deploy.yml (approve the
+# "production" environment) -> /usr/local/sbin/georgeai-release on the VPS.
+# Rollback: Actions -> "Rollback" workflow. See docs/DEPLOY.md.
 # Running this from a working tree ships uncommitted files to production and has
 # already overwritten live code once. Override only deliberately, by George.
 if [ "${ALLOW_LOCAL_DEPLOY:-}" != "1" ]; then
-  echo "deploy.sh is frozen: Deploys go through GitHub Actions from main." >&2
+  echo "deploy.sh is frozen: Deploys go through GitHub Actions from main (see docs/DEPLOY.md)." >&2
   echo "Set ALLOW_LOCAL_DEPLOY=1 only if George explicitly asked for a local deploy." >&2
   exit 1
 fi

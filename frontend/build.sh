@@ -825,6 +825,18 @@ PY
   apply_analytics
 else
   step "Using existing ./frontend/dist (no zip)"
+  # Clean checkout (CI): no dist yet, so start from the committed export base —
+  # the design-tool files no layer regenerates (see frontend/src/export/base/README.md).
+  BASE_DIR="$EXPORTS_DIR/base"
+  if [ ! -f "$SITE_DIR/index.html" ] && [ -d "$BASE_DIR" ]; then
+    mkdir -p "$SITE_DIR"
+    cp -R "$BASE_DIR"/. "$SITE_DIR"/
+    rm -f "$SITE_DIR/README.md"
+    # a fresh checkout gives every file the same-ish mtime; keep the committed
+    # webp renditions newer than their PNG sources so optimize_assets reuses them
+    find "$SITE_DIR" -name '*.webp' -exec touch {} +
+    ok "seeded ./frontend/dist from frontend/src/export/base ($(find "$BASE_DIR" -type f | wc -l | tr -d ' ') files)"
+  fi
   # keep assets + SEO layer current even on content-less redeploys
   apply_assets
   apply_seo

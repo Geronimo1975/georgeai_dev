@@ -1,0 +1,53 @@
+name: Rollback
+
+# Manual rollback of production: restores the snapshot taken before a release
+# (files + previous app image) and reloads nginx. The database is NOT restored
+# automatically; its dump is in /opt/georgeai/backups/db on the VPS.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Release id (e.g. 20270101-181500-abc1234). Empty = the latest deployed release."
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://georgeai.de
+    steps:
+      - name: SSH setup
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  BatchMode yes\n  ConnectTimeout 15\n  ControlMaster auto\n  ControlPath ~/.ssh/cm-%%C\n  ControlPersist 10m\n' "$VPS_HOST" "$VPS_USER" > ~/.ssh/config
+          for i in 1 2 3 4 5 6; do ssh vps status && exit 0; sleep $((i * 5)); done; exit 1
+      - name: Roll back
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          case "$RELEASE" in ""|[0-9]*) ;; *) echo "bad release id"; exit 1 ;; esac
+          ssh vps rollback $RELEASE
+          ssh vps status
+      - name: Public check
+        run: |
+          curl -sf --max-time 15 -o /dev/null https://georgeai.de/cinematic/
+          curl -sf --max-time 15 https://georgeai.de/api/auth/me | grep -q authenticated
+      - if: always()
+        run: ssh -O exit vps 2>/dev/null || true; rm -f ~/.ssh/deploy_key
