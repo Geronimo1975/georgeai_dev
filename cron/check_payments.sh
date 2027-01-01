@@ -6,10 +6,10 @@
 #
 # Schedule (crontab -e), e.g. every 6 hours:
 #   MAILTO=contact@georgeai.dev
-#   0 */6 * * * /Users/Geronimo/Projects/georgeai_dev/cron/check_payments.sh
+#   0 */6 * * * /Users/Geronimo/Projects/Portofoliu/georgeai_dev/cron/check_payments.sh
 #
 # After go-live, switch the expected Stripe mode:
-#   0 */6 * * * GEORGEAI_STRIPE_MODE=live /Users/Geronimo/Projects/georgeai_dev/cron/check_payments.sh
+#   0 */6 * * * GEORGEAI_STRIPE_MODE=live /Users/Geronimo/Projects/Portofoliu/georgeai_dev/cron/check_payments.sh
 #
 set -euo pipefail
 

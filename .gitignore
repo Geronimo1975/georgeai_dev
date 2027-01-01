@@ -167,19 +167,19 @@ venv.bak/
 # mkdocs documentation
 # /site
 
-# Build output of deploy.sh, NOT source. Both are wiped and regenerated from the
-# design-tool export on every run and reach the VPS by rsync from the working
+# Build output of deploy.sh, NOT source. It is wiped and regenerated from the
+# design-tool export on every unpack and reaches the VPS by rsync from the working
 # tree, never via git. Tracking them meant ~99 MB of regenerated binaries
 # churning on every deploy — including the mp4s deploy.sh itself rewrites with
-# ffmpeg +faststart. Edit the sources instead: the design-tool export, seo/,
-# brand/, images/, pages/, backend/assets/ or deploy.sh.
-/site/
-/frontend/template/
+# ffmpeg +faststart. Edit the sources instead: the design-tool export,
+# frontend/src/{seo,brand,images,pages,assets,hero}/ or deploy.sh.
+/frontend/dist/
 
 # Django backend
 /backend/.env
 /backend/.venv/
 /backend/logs/
+/uploads/
 # /staticfiles/
 # /media/
 
@@ -237,7 +237,7 @@ __marimo__/
 # .superpowers/
 
 # georgeai deploy — export zips are build inputs, not source
-exports/*.zip
+frontend/src/export/*.zip
 update/*.zip
 /GeorgeAI.dev.zip
 

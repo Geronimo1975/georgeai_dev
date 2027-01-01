@@ -64,6 +64,7 @@ class StreamResult:
     input_tokens: int = 0
     output_tokens: int = 0
     stop_reason: str = ""
+    reasoning_chars: int = 0  # billed as output but never shown
     extra: dict = field(default_factory=dict)
 
 
@@ -111,7 +112,9 @@ class AnthropicProvider:
             for text in stream.text_stream:
                 yield text
             final = stream.get_final_message()
-        result.input_tokens = final.usage.input_tokens
+        # ``input_tokens`` leaves out what went through the prompt cache.
+        result.input_tokens = (final.usage.input_tokens + (final.usage.cache_creation_input_tokens or 0)
+                               + (final.usage.cache_read_input_tokens or 0))
         result.output_tokens = final.usage.output_tokens
         result.stop_reason = final.stop_reason or ""
 
@@ -199,7 +202,9 @@ class OpenAICompatibleProvider:
                 for choice in chunk.get("choices") or []:
                     # deepseek-reasoner also streams ``reasoning_content``; only the
                     # final answer is shown and stored, as on claude.ai.
-                    if text := (choice.get("delta") or {}).get("content"):
+                    delta = choice.get("delta") or {}
+                    result.reasoning_chars += len(delta.get("reasoning_content") or "")
+                    if text := delta.get("content"):
                         yield text
                     if reason := choice.get("finish_reason"):
                         result.stop_reason = {"stop": "end_turn", "length": "max_tokens"}.get(reason, reason)

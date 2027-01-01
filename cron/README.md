@@ -13,7 +13,7 @@ and exits non-zero on failure so cron's `MAILTO` sends an alert.
 ```cron
 MAILTO=contact@georgeai.dev
 # payments pipeline — every 6 hours
-0 */6 * * * /Users/Geronimo/Projects/georgeai_dev/cron/check_payments.sh
+0 */6 * * * /Users/Geronimo/Projects/Portofoliu/georgeai_dev/cron/check_payments.sh
 ```
 
 The tests read `STRIPE_TOKEN` and `N8N_API_KEY` from the repo-root `.env`
@@ -26,7 +26,7 @@ The suite asserts the Stripe mode it expects (default: `test`). After
 switching the site to live payment links, run with:
 
 ```cron
-0 */6 * * * GEORGEAI_STRIPE_MODE=live /Users/Geronimo/Projects/georgeai_dev/cron/check_payments.sh
+0 */6 * * * GEORGEAI_STRIPE_MODE=live /Users/Geronimo/Projects/Portofoliu/georgeai_dev/cron/check_payments.sh
 ```
 
 ## Running manually

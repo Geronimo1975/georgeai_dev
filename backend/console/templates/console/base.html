@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+<!doctype html>
 <html lang="{{ t.lang|default:'en' }}" data-theme="dark">
 <head>
   <meta charset="utf-8">
@@ -17,8 +17,11 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="preload" href="{% static 'console/fonts/plusjakartasans-var-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{% static 'console/app.css' %}?v=0.4.3">
+  {# Console assets moved to frontend/src/console/ (task 5); served publicly by
+     console_page at /console/<x>, not Django static. The login/landing pages
+     that extend this base load them anonymously from the same public branch. #}
+  <link rel="preload" href="/console/fonts/plusjakartasans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/console/app.css?v=0.4.3">
   {% block head %}{% endblock %}
 </head>
 <body>

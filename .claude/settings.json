@@ -2,8 +2,6 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash(./deploy.sh)",
-      "Bash(./deploy.sh --no-content)",
       "Bash(python3 tests/test_payments_pipeline.py)",
       "Bash(python3 images/gen_mockups.py)",
       "Bash(python3 seo/generate_service_pages.py)",
@@ -26,7 +24,6 @@
       "Bash(unzip -l:*)"
     ],
     "ask": [
-      "Bash(./deploy.sh:*)",
       "Bash(python3:*)",
       "Bash(pytest:*)",
       "Bash(./cron/check_payments.sh)",
@@ -43,7 +40,18 @@
       "Read(./deploy/backend.env)",
       "Bash(cat backend/.env:*)",
       "Bash(cat deploy/backend.env:*)",
-      "Bash(rm -rf:*)"
+      "Bash(rm -rf:*)",
+      "Bash(./deploy.sh)",
+      "Bash(./deploy.sh:*)",
+      "Bash(bash deploy.sh:*)",
+      "Bash(bash ./deploy.sh:*)",
+      "Bash(sh deploy.sh:*)",
+      "Bash(ALLOW_LOCAL_DEPLOY=1:*)",
+      "Bash(ssh macbook-air:*)",
+      "Bash(ssh root@85.215.69.83:*)",
+      "Bash(ssh 85.215.69.83:*)",
+      "Bash(rsync:*macbook-air:*)",
+      "Bash(scp:*macbook-air:*)"
     ]
   }
 }

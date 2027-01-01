@@ -29,7 +29,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PRICING_HTML = ROOT / "pages" / "pricing" / "index.html"
+PRICING_HTML = ROOT / "frontend" / "src" / "pages" / "pricing" / "index.html"
 API = "https://api.stripe.com/v1"
 TIMEOUT = 30
 

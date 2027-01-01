@@ -1,0 +1,2 @@
+# transparent HeyGen webm -> colour|mask mp4 for district.js (810x960 each)
+set -e; ffmpeg -v error -y -c:v libvpx-vp9 -i "$1" -filter_complex "[0:v]format=rgba,crop=912:1080:504:0,scale=810:960:flags=lanczos,format=rgba,split[a][b];[b]format=rgba,alphaextract,format=gray,format=rgb24[m];[a]format=rgb24[c];[c][m]hstack,format=yuv420p[v]" -map "[v]" -map 0:a -c:v libx264 -b:v 850k -maxrate 1500k -bufsize 3000k -r 25 -c:a aac -b:a 128k -movflags +faststart "$2"

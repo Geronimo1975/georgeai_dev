@@ -14,10 +14,9 @@ ROOT_DIR = BASE_DIR.parent
 
 # The static design export that deploy.sh mirrors here from exports/.
 # Django serves these files as-is (no template rendering — they use {{ }} client-side).
-FRONTEND_DIR = ROOT_DIR / "frontend" / "template"
 
 # repo-owned assets injected alongside the export (e.g. auth.js) — survive re-exports
-ASSETS_DIR = BASE_DIR / "assets"
+ASSETS_DIR = ROOT_DIR / "frontend" / "src" / "assets"
 
 # ---------------------------------------------------------------------------
 # environment (.env)
@@ -27,6 +26,8 @@ env = environ.Env(
     ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
 )
 environ.Env.read_env(BASE_DIR / ".env")
+
+FRONTEND_DIR = Path(env("FRONTEND_DIR", default=str(ROOT_DIR / "frontend" / "dist")))
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
@@ -48,6 +49,7 @@ INSTALLED_APPS = [
     # local apps
     "accounts",
     "console",
+    "towers",  # towers, floors, documents and the avatar's answers
 ]
 
 # GeorgeAI Console — LLM provider. Without a key the console runs on an offline
@@ -61,6 +63,24 @@ DEEPSEEK_API_KEY = env("DEEPSEEK_API_KEY", default="")
 DEEPSEEK_BASE_URL = env("DEEPSEEK_BASE_URL", default="https://api.deepseek.com")
 # Model new chats start on (must be available, else the catalog default is used).
 CONSOLE_DEFAULT_MODEL = env("CONSOLE_DEFAULT_MODEL", default="")
+# Daily limits (console/limits.py), input + output tokens together; 0 = no limit.
+# Every call reserves up to 8192 output tokens, so keep token limits well above that.
+CONSOLE_USER_DAILY_MESSAGES = env.int("CONSOLE_USER_DAILY_MESSAGES", default=50)
+CONSOLE_USER_DAILY_TOKENS = env.int("CONSOLE_USER_DAILY_TOKENS", default=300_000)
+CONSOLE_DAILY_TOKENS = env.int("CONSOLE_DAILY_TOKENS", default=2_000_000)  # all users together
+# Older turns beyond this many characters are not sent to the model.
+CONSOLE_HISTORY_CHARS = env.int("CONSOLE_HISTORY_CHARS", default=120_000)
+
+# Towers — the avatar on the site. The embedding model runs on this server.
+EMBEDDING_CACHE = env("EMBEDDING_CACHE", default=str(Path.home() / ".cache" / "georgeai-models"))
+AGENT_DAILY_LIMIT = env.int("AGENT_DAILY_LIMIT", default=300)  # all towers together
+# RAG backend: "local" (Postgres + NumPy, default) or "qdrant_n8n" (Qdrant store + n8n generation).
+AGENT_BACKEND = env("AGENT_BACKEND", default="local")
+QDRANT_URL = env("QDRANT_URL", default="")          # "" disables Qdrant; ":memory:" for tests/dev
+QDRANT_API_KEY = env("QDRANT_API_KEY", default="")
+QDRANT_COLLECTION = env("QDRANT_COLLECTION", default="georgeai_knowledge")
+N8N_AGENT_URL = env("N8N_AGENT_URL", default="")    # n8n webhook that owns generation when AGENT_BACKEND=qdrant_n8n
+N8N_AGENT_KEY = env("N8N_AGENT_KEY", default="")    # sent as the X-Agent-Key header
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -132,8 +152,9 @@ STATIC_URL = "static/"
 # the paths its HTML references. staticfiles only carries admin/DRF assets.
 STATIC_ROOT = ROOT_DIR / "staticfiles"
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = ROOT_DIR / "media"
+# Uploaded documents: readable by staff only (backend/views.py: staff_file).
+MEDIA_URL = "/admin/fisiere/"
+MEDIA_ROOT = env("MEDIA_ROOT", default=str(ROOT_DIR / "uploads"))  # not "media": the repo has Media/, the same folder on a Mac
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -158,6 +179,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth_login": env("THROTTLE_AUTH_LOGIN", default="10/min"),
         "auth_signup": env("THROTTLE_AUTH_SIGNUP", default="5/hour"),
+        "agent": env("THROTTLE_AGENT", default="6/min"),
+        "agent_read": env("THROTTLE_AGENT_READ", default="60/min"),
     },
 }
 
@@ -259,14 +282,23 @@ JAZZMIN_SETTINGS = {
     "search_model": ["accounts.User", "console.Conversation"],
     "topmenu_links": [
         {"name": "Open Console", "url": "/console/", "new_window": True},
+        {"name": "Întreabă avatarul", "url": "admin:towers_try", "permissions": ["towers.view_tower"]},
     ],
     "icons": {
         "accounts.User": "fas fa-user",
         "auth.Group": "fas fa-users",
         "console.Conversation": "fas fa-comments",
         "console.Message": "fas fa-comment-dots",
+        "towers.Tower": "fas fa-building",
+        "towers.Floor": "fas fa-layer-group",
+        "towers.Document": "fas fa-file-pdf",
+        "towers.Avatar": "fas fa-user-tie",
+        "towers.Page": "fas fa-window-maximize",
+        "towers.Video": "fas fa-film",
+        "towers.Faq": "fas fa-comment-alt",
+        "towers.Usage": "fas fa-chart-bar",
     },
-    "order_with_respect_to": ["console", "accounts", "auth"],
+    "order_with_respect_to": ["towers", "towers.Tower", "towers.Floor", "towers.Document", "towers.Video", "towers.Avatar", "towers.Page", "towers.Faq", "towers.Usage", "console", "accounts", "auth"],
     # Same look as the console: its "C" mark, its tokens and font (console/admin.css).
     "site_logo": "console/brand-mark.svg",
     "login_logo": "console/brand-mark.svg",

@@ -8,17 +8,20 @@ import json
 import logging
 import uuid
 from functools import wraps
+from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import SuspiciousFileOperation
 from django.db import connection, transaction
 from django.db.models import Q
-from django.http import Http404, JsonResponse, StreamingHttpResponse
-from django.shortcuts import render
+from django.http import FileResponse, Http404, JsonResponse, StreamingHttpResponse
+from django.utils._os import safe_join
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
-from . import llm
+from . import limits, llm
 from .models import Conversation, Message, MessageFeedback, Style, UserPreference, style_usable_by
 
 MAX_MESSAGE_CHARS = 100_000
@@ -153,12 +156,55 @@ def sse(event, data):
     return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 
 
-# --------------------------------------------------------------------------- page
+# --------------------------------------------------------------------------- page + static assets
+
+# The console SPA is a static shell (frontend/dist/console/index.html) plus a few
+# sub-resources it loads by absolute /console/<x> URLs. nginx proxies ALL of
+# /console/* to Django (^~ /console/), so this one view owns both halves: the
+# shell (login-gated) and its assets (public — the browser fetches app.js/app.css
+# and the fonts as sub-resources and none of them are secret).
+_CONSOLE_ASSET_TYPES = {".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2"}
+
+
+def _is_console_asset(rest):
+    return rest in ("app.js", "app.css") or rest.startswith(("fonts/", "vendor/"))
+
+
+def console_page(request, rest=""):
+    # Public asset branch FIRST, before any login gate: these are sub-resources
+    # the browser fetches for the shell, and they are not secret.
+    if _is_console_asset(rest):
+        return _console_asset(rest)
+    return _console_shell(request)
+
+
+def _console_asset(rest):
+    """Serve a public console sub-resource from FRONTEND_DIR/console/.
+
+    Anti-traversal: safe_join (the same join serve_frontend uses) raises if the
+    resolved path escapes the console dir, so a '../'-style rest 404s instead of
+    reaching a file outside it.
+    """
+    base = settings.FRONTEND_DIR / "console"
+    try:
+        full = Path(safe_join(str(base), rest))
+    except SuspiciousFileOperation:
+        raise Http404("Not found")
+    if not full.is_file():
+        raise Http404("Not found")
+    return FileResponse(full.open("rb"), content_type=_CONSOLE_ASSET_TYPES.get(full.suffix.lower()))
+
 
 @login_required(login_url="/console/login/")
 @ensure_csrf_cookie
-def console_page(request, rest=""):
-    return render(request, "console/index.html")
+def _console_shell(request):
+    """The static SPA shell. @ensure_csrf_cookie so app.js / the logout form can
+    read the csrftoken cookie; @login_required so anonymous /console/ still 302s
+    to the sign-in page (the export homepage stays at /index.html)."""
+    index = settings.FRONTEND_DIR / "console" / "index.html"
+    if not index.is_file():
+        raise Http404("Not found")
+    return FileResponse(index.open("rb"), content_type="text/html; charset=utf-8")
 
 
 # --------------------------------------------------------------------------- API
@@ -246,8 +292,23 @@ def switch_branch(request, pk):
     return JsonResponse({**conv_json(c), "messages": tree.path_json(leaf)})
 
 
+def limited(view):
+    """Turn ``LimitReached`` into a 429. It wraps the whole view, so the error has
+    already rolled back the view's transaction by the time it gets here."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        try:
+            return view(request, *args, **kwargs)
+        except limits.LimitReached as e:
+            resp = error(429, e.type, e.message)
+            resp["Retry-After"] = str(e.retry_after)
+            return resp
+    return wrapper
+
+
 @api_login_required
 @require_http_methods(["POST"])
+@limited
 def send_message(request, pk):
     """Save the user turn (or regenerate the last reply) and stream the answer as SSE."""
     c = own_conversation(request, pk)
@@ -310,12 +371,15 @@ def send_message(request, pk):
             c.style = new_style
         c.save()  # bumps updated_at so the sidebar re-sorts
 
-    # Never another user's prompt, even if an admin attached one by hand.
-    style_prompt = c.style.prompt if style_usable_by(c.style, c.owner_id) else ""
-    system = llm.build_system(personal, style_prompt)
+        # Never another user's prompt, even if an admin attached one by hand.
+        style_prompt = c.style.prompt if style_usable_by(c.style, c.owner_id) else ""
+        system = llm.build_system(personal, style_prompt)
+        api_messages = limits.trim_history([{"role": m.role, "content": m.content} for m in history if m.content])
+        # Last, inside the transaction: over the limit, the user turn is not saved either.
+        usage = limits.reserve(request.user, model, system, api_messages)
+
     needs_title = not c.title
     provider = llm.get_provider(model)
-    api_messages = [{"role": m.role, "content": m.content} for m in history if m.content]
     assistant_id = uuid.uuid4()
 
     def stream():
@@ -335,6 +399,7 @@ def send_message(request, pk):
             state["status"] = "error"
             state["error"] = friendly_error(exc)
         finally:
+            limits.settle(usage, result, "".join(parts), state["status"])
             reply = Message.objects.create(
                 id=assistant_id, conversation=c, parent=user_msg,
                 role=Message.Role.ASSISTANT, content="".join(parts), model=model,

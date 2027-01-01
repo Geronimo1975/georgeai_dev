@@ -1,8 +1,13 @@
 name: Payments Pipeline Health Check
 
+# Schedule DISABLED (2027-01-01). The check hits live systems: SITE in
+# tests/test_payments_pipeline.py still points at georgeai.dev, which is
+# suspended, and it needs the STRIPE_TOKEN / N8N_API_KEY repo secrets. It
+# failed on every 6-hourly run. Re-enable the cron after SITE is moved to
+# georgeai.de and the secrets are confirmed; manual runs still work.
 on:
-  schedule:
-    - cron: "0 */6 * * *"
+  # schedule:
+  #   - cron: "0 */6 * * *"
   workflow_dispatch: {}
 
 jobs:

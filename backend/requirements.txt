@@ -8,3 +8,8 @@ gunicorn>=23,<24            # production WSGI server (used when we replace nginx
 whitenoise>=6.7,<7          # serves /static/ (console + admin assets) from gunicorn
 httpx>=0.27,<1             # GeorgeAI Console: OpenAI-compatible providers (DeepSeek)
 anthropic>=0.40,<1         # GeorgeAI Console LLM provider (optional: falls back to a fake provider)
+fastembed>=0.7,<1          # towers: local multilingual embeddings (ONNX, no external service)
+qdrant-client>=1.12,<2     # towers: Qdrant vector store (AGENT_BACKEND=qdrant_n8n; in-memory in tests)
+pypdf>=7,<8                # towers: text from PDFs
+Pillow>=12,<14             # towers: avatar images
+imageio-ffmpeg>=0.6,<1      # towers: ffmpeg for the films on the room screens
