@@ -1,0 +1,156 @@
+name: Deploy
+
+# Production deploy for georgeai.de. Runs on every push to main (and by hand):
+# tests -> build frontend/dist in CI -> approval (environment "production") ->
+# ship the bundle to the VPS, where /usr/local/sbin/georgeai-release
+# (deploy/remote/) backs up the DB, snapshots the live tree, tags the current
+# image, applies, builds, migrates, reloads nginx and rolls back on failure.
+# See docs/DEPLOY.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: georgeai
+          POSTGRES_PASSWORD: georgeai
+          POSTGRES_DB: georgeai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U georgeai"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SECRET_KEY: ci-test-secret-key-not-for-production
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      DATABASE_URL: postgres://georgeai:georgeai@localhost:5432/georgeai_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt
+      - name: Migrations
+        working-directory: backend
+        run: python manage.py migrate --noinput
+      - name: Tests
+        working-directory: backend
+        run: python manage.py test console accounts towers
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build frontend/dist from the export base
+        run: |
+          bash frontend/build.sh --no-content 2>&1 | tee build.log
+          ! grep -q "✗" build.log
+          test -f frontend/dist/index.html
+      - name: Assemble release bundle
+        run: |
+          mkdir -p bundle/frontend bundle/deploy
+          cp -R frontend/dist bundle/frontend/dist
+          rsync -a --exclude '.venv/' --exclude '__pycache__/' --exclude '*.pyc' \
+            --exclude '.env' --exclude '.dev-credentials' --exclude 'db.sqlite3' --exclude '.DS_Store' \
+            --exclude 'logs/' --exclude 'staticfiles/' backend/ bundle/backend/
+          cp deploy/nginx.conf bundle/deploy/nginx.conf
+          cp deploy/docker-compose.yml bundle/docker-compose.yml
+          tar -czf release.tgz -C bundle frontend backend deploy docker-compose.yml
+          ls -lh release.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.sha }}
+          path: release.tgz
+          retention-days: 14
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://georgeai.de
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ github.sha }}
+      - name: SSH setup (pinned host key, one multiplexed connection)
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $VPS_HOST
+            User $VPS_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 20
+            ControlMaster auto
+            ControlPath ~/.ssh/cm-%C
+            ControlPersist 30m
+          EOF
+          # the VPS sshd drops new connections at random under scanner load (MaxStartups):
+          # retry only the connection, then every command reuses it
+          for i in 1 2 3 4 5 6; do ssh vps status && exit 0; sleep $((i * 5)); done; exit 1
+      - name: Deploy on the VPS (backup, snapshot, apply, migrate, reload, internal checks; rolls back itself on failure)
+        run: ssh vps deploy "$GITHUB_SHA" < release.tgz
+      - name: Public health checks
+        id: public
+        run: |
+          set -u
+          check() { # url expected-code [grep]
+            local code body
+            for i in 1 2 3 4 5 6; do
+              body=$(curl -s --max-time 15 -o /tmp/body -w '%{http_code}' "$1") || body=000
+              code=$body
+              if [ "$code" = "$2" ] && { [ -z "${3:-}" ] || grep -q "$3" /tmp/body; }; then echo "ok  $1 -> $code"; return 0; fi
+              sleep 5
+            done
+            echo "FAIL $1 -> $code (expected $2 ${3:-})"; return 1
+          }
+          fail=0
+          check https://georgeai.de/ 200 || fail=1
+          check https://www.georgeai.de/ 301 || fail=1
+          check https://georgeai.de/cinematic/ 200 || fail=1
+          check https://georgeai.de/healthz 200 || true
+          check https://georgeai.de/api/auth/me 200 authenticated || fail=1
+          check "https://georgeai.de/api/agent/lead?room=voice&lang=en" 200 '"enabled":true' || fail=1
+          exit $fail
+      - name: Roll back after failed public checks
+        if: failure() && steps.public.outcome == 'failure'
+        run: ssh vps rollback
+      - name: Close SSH
+        if: always()
+        run: ssh -O exit vps 2>/dev/null || true; rm -f ~/.ssh/deploy_key

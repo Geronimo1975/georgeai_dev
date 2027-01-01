@@ -6,6 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Rules for agents (read first — 2027-01-01)
 
 - **Never run `deploy.sh`** (it is frozen; deploys go through GitHub Actions from `main`). Never set `ALLOW_LOCAL_DEPLOY`.
+- **How production deploys work:** merge a PR into `main` -> `.github/workflows/deploy.yml` runs the tests, builds `frontend/dist` in CI from `frontend/src/export/base/` + the layers, waits for George's approval (environment `production`), then ships a bundle to the VPS where `/usr/local/sbin/georgeai-release` (source: `deploy/remote/`) backs up the DB, snapshots, applies, migrates, reloads nginx and rolls back on failure. Manual rollback: the `Rollback` workflow. Details: `docs/DEPLOY.md`.
 - **Never change the VPS** (`ssh macbook-air`, `root@85.215.69.83`, rsync, docker on the server). Read-only inspection only when George asks.
 - **One task = one branch + one git worktree** (`.claude/worktrees/<task>`). Do not work in the main checkout, and do not leave uncommitted work behind.
 - **Open a pull request** for every change; nothing reaches production except through a merge to `main`.

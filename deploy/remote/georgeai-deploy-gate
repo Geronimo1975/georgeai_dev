@@ -1,0 +1,12 @@
+#!/bin/sh
+# Forced command for the GitHub Actions deploy key (authorized_keys of georgeai-deploy).
+# Allows only the verbs of georgeai-release; anything else is refused.
+set -eu
+set -- ${SSH_ORIGINAL_COMMAND:-}
+case "${1:-}" in
+  deploy|rollback|status|check) ;;
+  *) echo "refused" >&2; exit 1 ;;
+esac
+[ $# -le 2 ] || { echo "refused" >&2; exit 1; }
+case "${2:-}" in *[!0-9a-f-]*) echo "refused" >&2; exit 1 ;; esac
+exec sudo -n /usr/local/sbin/georgeai-release "$@"

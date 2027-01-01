@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# georgeai-release — the only thing the GitHub Actions deploy key can run on the VPS.
+# Installed as /usr/local/sbin/georgeai-release (root:root 0755) and called through
+# /usr/local/bin/georgeai-deploy-gate (the key's forced command) via a single sudoers rule.
+# Source of truth: deploy/remote/ in the repo. Re-install by hand after changing it.
+#
+#   deploy <sha>      bundle (tar.gz) on stdin: frontend/dist backend deploy/nginx.conf docker-compose.yml
+#   rollback [id]     restore the snapshot taken before release <id> (default: the latest deployed release)
+#   status            current REVISION and recent releases
+#   check             internal health checks only
+set -Eeuo pipefail
+umask 022
+APP=/opt/georgeai
+RELS=$APP/releases
+DBBK=$APP/backups/db
+KEEP_DB=14
+KEEP_RELS=5
+IMAGE=georgeai-app
+LOCK=/run/lock/georgeai-release.lock
+
+log() { printf '[%s] %s\n' "$(date -u +%H:%M:%S)" "$*" || true; }
+die() { log "ERROR: $*"; exit 1; }
+
+exec 9>"$LOCK"; flock -w 600 9 || die "another release is running"
+mkdir -p "$RELS" "$DBBK"
+cd "$APP"
+
+current_rev() { [ -f "$APP/REVISION" ] && awk 'NR==1{print $1}' "$APP/REVISION" || echo unknown; }
+
+health() {
+  local i ok=0
+  for i in $(seq 1 30); do
+    if [ "$(docker inspect -f '{{.State.Health.Status}}' georgeai-app 2>/dev/null)" = healthy ]; then ok=1; break; fi
+    sleep 3
+  done
+  [ "$ok" = 1 ] || { log "georgeai-app not healthy"; return 1; }
+  docker exec georgeai-web wget -qO- http://localhost/healthz 2>/dev/null | grep -q ok || { log "/healthz failed"; return 1; }
+  docker exec georgeai-web wget -qO- http://localhost/api/auth/me 2>/dev/null | grep -q authenticated || { log "/api/auth/me failed"; return 1; }
+  docker exec georgeai-web wget -qO /dev/null http://localhost/cinematic/ 2>/dev/null || { log "/cinematic/ failed"; return 1; }
+  log "internal health ok"
+}
+
+apply_tree() {  # $1 = directory holding frontend/dist backend deploy/nginx.conf docker-compose.yml
+  local src=$1
+  NGINX_CHANGED=0
+  cmp -s "$src/deploy/nginx.conf" "$APP/deploy/nginx.conf" || NGINX_CHANGED=1
+  mkdir -p "$APP/frontend/dist"
+  rsync -a --delete "$src/frontend/dist/" "$APP/frontend/dist/"
+  chmod -R u=rwX,go=rX "$APP/frontend/dist"
+  rsync -a --delete \
+    --exclude '.venv/' --exclude '__pycache__/' --exclude '*.pyc' \
+    --exclude '.env' --exclude '.dev-credentials' --exclude 'db.sqlite3' --exclude '.DS_Store' \
+    --exclude 'logs/' --exclude 'staticfiles/' \
+    "$src/backend/" "$APP/backend/"
+  cp "$src/deploy/nginx.conf" "$APP/deploy/nginx.conf"
+  cp "$src/docker-compose.yml" "$APP/docker-compose.yml"
+}
+
+reload_web() {
+  if [ "${NGINX_CHANGED:-0}" = 1 ]; then
+    docker compose up -d --no-deps --force-recreate georgeai-web
+  else
+    docker exec georgeai-web nginx -t >/dev/null 2>&1 && docker exec georgeai-web nginx -s reload
+  fi
+  log "nginx reloaded"
+}
+
+restore() {  # $1 = release dir with prev.tgz + prev_image
+  local rel=$1 tmp
+  [ -f "$rel/prev.tgz" ] && [ -f "$rel/prev_image" ] || die "no snapshot in $rel"
+  log "restoring snapshot from $(basename "$rel")"
+  tmp=$(mktemp -d); tar -xzf "$rel/prev.tgz" -C "$tmp"
+  apply_tree "$tmp"; rm -rf "$tmp"
+  docker tag "$(cat "$rel/prev_image")" "$IMAGE:latest"
+  docker compose up -d --no-build --no-deps --force-recreate georgeai-app
+  reload_web
+  cp "$rel/prev_revision" "$APP/REVISION" 2>/dev/null || true
+  health && log "rollback complete: $(current_rev)" || die "rollback finished but health checks fail"
+}
+
+cmd=${1:-}; shift || true
+case "$cmd" in
+  status)
+    echo "REVISION: $(cat "$APP/REVISION" 2>/dev/null || echo none)"
+    ls -1t "$RELS" | head -10 | while read -r r; do echo "  $r $(cat "$RELS/$r/state" 2>/dev/null)"; done ;;
+  check) health ;;
+  deploy)
+    sha=${1:-}; [[ "$sha" =~ ^[0-9a-f]{7,40}$ ]] || die "bad sha"
+    trap '' HUP PIPE   # a dropped SSH connection must not kill a half-applied release
+    ts=$(date -u +%Y%m%d-%H%M%S); rel="$RELS/$ts-${sha:0:7}"
+    mkdir -p "$rel/new"; echo receiving > "$rel/state"
+    log "release $(basename "$rel"), current $(current_rev)"
+    tar -xzf - -C "$rel/new" --no-same-owner --no-same-permissions
+    for p in frontend/dist/index.html backend/manage.py deploy/nginx.conf docker-compose.yml; do
+      [ -e "$rel/new/$p" ] || die "bundle lacks $p"
+    done
+    extra=$(cd "$rel/new" && ls -A | grep -vxE 'frontend|backend|deploy|docker-compose.yml' || true)
+    [ -z "$extra" ] || die "unexpected entries in bundle: $extra"
+
+    # 1. database backup (password never on a command line)
+    DATABASE_URL=$(grep -m1 -E '^DATABASE_URL=' "$APP/deploy/backend.env" | cut -d= -f2- | sed -E "s/^['\"]//; s/['\"]$//")
+    DBU=$(sed -E 's#^[a-z]+://([^:]+):.*#\1#' <<<"$DATABASE_URL")
+    DBN=$(sed -E 's#.*/([^/?]+)(\?.*)?$#\1#' <<<"$DATABASE_URL")
+    PGPASSWORD=$(sed -E 's#^[a-z]+://[^:]+:([^@]*)@.*#\1#' <<<"$DATABASE_URL") \
+      docker exec -e PGPASSWORD gethub-postgres pg_dump -U "$DBU" -h 127.0.0.1 -Fc "$DBN" > "$DBBK/georgeai-$ts-${sha:0:7}.dump"
+    unset DATABASE_URL
+    [ -s "$DBBK/georgeai-$ts-${sha:0:7}.dump" ] || die "pg_dump produced nothing"
+    ls -1t "$DBBK"/georgeai-*.dump | tail -n +$((KEEP_DB+1)) | xargs -r rm -f
+    log "db backup: $(du -h "$DBBK/georgeai-$ts-${sha:0:7}.dump" | cut -f1)"
+
+    # 2. snapshot what is live now + tag its image
+    tar -czf "$rel/prev.tgz" frontend/dist backend deploy/nginx.conf docker-compose.yml
+    prev=$(current_rev); cp "$APP/REVISION" "$rel/prev_revision" 2>/dev/null || echo "unknown (before Actions deploys)" > "$rel/prev_revision"
+    docker tag "$IMAGE:latest" "$IMAGE:prev-${prev:0:12}-$ts"
+    echo "$IMAGE:prev-${prev:0:12}-$ts" > "$rel/prev_image"
+    log "snapshot + image tag $(cat "$rel/prev_image")"
+
+    # 3. apply, build, start, migrate, reload
+    echo applying > "$rel/state"
+    trap 'trap - ERR; set +e; log "deploy failed — rolling back"; echo failed > "$rel/state"; restore "$rel"; exit 1' ERR
+    apply_tree "$rel/new"
+    docker compose build georgeai-app
+    docker tag "$IMAGE:latest" "$IMAGE:${sha:0:12}"
+    docker compose up -d --remove-orphans
+    docker compose exec -T georgeai-app python manage.py migrate --noinput
+    reload_web
+    health
+    trap - ERR
+    printf '%s %s\n' "$sha" "$ts" > "$APP/REVISION"
+    echo deployed > "$rel/state"; rm -rf "$rel/new"
+    ls -1dt "$RELS"/*/ | tail -n +$((KEEP_RELS+1)) | xargs -r rm -rf
+    log "deployed $sha" ;;
+  rollback)
+    id=${1:-}
+    if [ -n "$id" ]; then [[ "$id" =~ ^[0-9]{8}-[0-9]{6}-[0-9a-f]{7}$ ]] || die "bad release id"; rel="$RELS/$id"
+    else rel=$(ls -1dt "$RELS"/*/ 2>/dev/null | while read -r d; do [ "$(cat "$d/state" 2>/dev/null)" = deployed ] && { echo "${d%/}"; break; }; done); fi
+    [ -n "${rel:-}" ] && [ -d "$rel" ] || die "no release to roll back"
+    restore "$rel"; echo rolled-back > "$rel/state" ;;
+  *) die "usage: deploy <sha> | rollback [id] | status | check" ;;
+esac
