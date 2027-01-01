@@ -1,7 +1,10 @@
 """The panel: towers, floors, documents, avatars, pages, and a place to try a question."""
+import csv
+
 from django import forms
 from django.contrib import admin, messages
 from django.db.models import Count, Q
+from django.http import HttpResponse
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
@@ -9,12 +12,22 @@ from django.utils.html import format_html
 from . import knowledge
 from . import video as films
 from .answer import KNOWN, LANGS, Unavailable, ask
-from .models import Avatar, Document, Faq, Floor, Page, Tower, Usage, Video
+from .models import Avatar, Document, Faq, Floor, Lead, LeadSettings, LeadText, Page, Tower, Usage, Video
 
 
 def state(doc):
     color = {"ready": "#5db872", "error": "#ff8f73"}.get(doc.status, "#ffc47a")
     return format_html('<b style="color:{}">{}</b> {}', color, doc.get_status_display(), doc.note)
+
+
+def _csv_safe(value):
+    """Neutralise spreadsheet formula injection: lead fields come from a public,
+    unauthenticated form, and the CSV is opened in Excel/LibreOffice. A cell that
+    begins with = + - @ (or a tab/CR/LF) can run as a formula, so prefix it with '."""
+    value = "" if value is None else str(value)
+    if value.lstrip().startswith(("=", "+", "-", "@")) or value.startswith(("\t", "\r", "\n")):
+        return "'" + value
+    return value
 
 
 class FloorInline(admin.TabularInline):
@@ -259,3 +272,63 @@ class UsageAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+@admin.register(LeadSettings)
+class LeadSettingsAdmin(admin.ModelAdmin):
+    """The single global on/off switch for the lead-capture flow. One row only."""
+    list_display = ("__str__", "enabled")
+    list_editable = ("enabled",)
+
+    def has_add_permission(self, request):
+        return not LeadSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        LeadSettings.load()     # make sure the single row exists so it can be edited
+        return super().changelist_view(request, extra_context)
+
+
+@admin.register(LeadText)
+class LeadTextAdmin(admin.ModelAdmin):
+    """The lead-form texts, one row per language. Any field left blank falls back
+    to the built-in default (towers/leads.py DEFAULTS)."""
+    list_display = ("__str__", "title", "invite", "submit")
+    fields = ("lang", "invite", "title", ("name", "email", "phone", "message"), "consent", "submit", "success", "error")
+
+
+@admin.register(Lead)
+class LeadAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "name", "email", "phone", "status", "tower", "floor", "lang", "email_status", "n8n_status")
+    list_display_links = ("created_at", "name")
+    list_editable = ("status",)
+    list_filter = ("status", "lang", "tower", "email_status", "n8n_status", "created_at")
+    date_hierarchy = "created_at"
+    search_fields = ("name", "email", "phone", "message")
+    list_select_related = ("tower", "floor__tower")
+    readonly_fields = ("created_at", "name", "email", "phone", "message", "lang", "tower", "floor", "room", "level",
+                       "source", "consent", "consent_at", "consent_text", "email_status", "email_note", "n8n_status", "n8n_note")
+    fields = ("created_at", "status", ("name", "email", "phone"), "message", "lang", ("tower", "floor", "room", "level"),
+              "source", ("consent", "consent_at"), "consent_text", ("email_status", "email_note"), ("n8n_status", "n8n_note"), "admin_note")
+    actions = ["export_csv"]
+
+    def has_add_permission(self, request):
+        return False        # leads only arrive through the public endpoint
+
+    @admin.action(description="Exportă contactele alese ca CSV")
+    def export_csv(self, request, queryset):
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="contacte.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["primit", "nume", "email", "telefon", "mesaj", "limbă", "turn", "etaj", "nivel",
+                         "sursă", "consimțământ", "consimțământ la", "stare", "email", "n8n", "notiță"])
+        for lead in queryset.select_related("tower", "floor__tower"):
+            writer.writerow([_csv_safe(v) for v in (
+                lead.created_at.strftime("%Y-%m-%d %H:%M"), lead.name, lead.email, lead.phone, lead.message, lead.lang,
+                lead.tower.title if lead.tower else "", lead.floor.title if lead.floor else "", lead.level, lead.source,
+                "da" if lead.consent else "nu", lead.consent_at.strftime("%Y-%m-%d %H:%M") if lead.consent_at else "",
+                lead.get_status_display(), lead.get_email_status_display(), lead.get_n8n_status_display(), lead.admin_note,
+            )])
+        return response

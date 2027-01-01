@@ -135,7 +135,10 @@ class AgentTests(Base):
 
     def test_answers_from_the_documents_and_stores_no_text(self):
         r = self.post()
-        self.assertEqual((r.status_code, r.json()), (200, {"answer": "Das kostet 690 Euro."}))
+        # room responses now also carry a "lead" block (and may add offer_contact);
+        # the answer itself is unchanged, so assert on it rather than the whole dict
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["answer"], "Das kostet 690 Euro.")
         self.assertIn("690 Euro pro Monat", self.create.call_args.kwargs["system"])
         u = Usage.objects.get()
         self.assertEqual((u.tower, u.floor, u.ok, u.known, u.tokens_in), (self.calls, self.f1, True, True, 9))
@@ -190,23 +193,24 @@ class AgentTests(Base):
         # nothing in the documents is about cars: deflect politely, never pay for a model call
         r = self.post(question="Verkaufen Sie gebrauchte Autos aus Italien?")
         self.create.assert_not_called()
-        self.assertEqual((r.status_code, r.json()), (200, {"answer": answer.DEFLECT["de"]}))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["answer"], answer.DEFLECT["de"])
         u = Usage.objects.get()
         self.assertEqual((u.ok, u.known, u.tokens_in, u.tokens_out), (True, False, 0, 0))
         # the deflection speaks the visitor's language, not the page's
-        self.assertEqual(self.post(question="Do you repair bicycles?").json(), {"answer": answer.DEFLECT["en"]})
+        self.assertEqual(self.post(question="Do you repair bicycles?").json()["answer"], answer.DEFLECT["en"])
 
     def test_prepared_answer_steps_in_when_the_model_cannot(self):
         import anthropic
 
         Faq.objects.create(question="Wie lange dauert ein Projekt?", answer="Zwei bis sechs Wochen.")
         # off the documents, but a prepared answer fits: answered for free, the model never runs
-        self.assertEqual(self.post(question="wie lange dauert ein projekt").json(), {"answer": "Zwei bis sechs Wochen."})
+        self.assertEqual(self.post(question="wie lange dauert ein projekt").json()["answer"], "Zwei bis sechs Wochen.")
         self.create.assert_not_called()
         # on-topic, the model is down, and a prepared answer matches: the view falls back to it instead of erroring
         Faq.objects.create(question="Was kostet das Telefon Paket?", answer="Das Paket kostet 690 Euro im Monat.")
         self.create.side_effect = anthropic.APIConnectionError(request=None)
-        self.assertEqual(self.post().json(), {"answer": "Das Paket kostet 690 Euro im Monat."})
+        self.assertEqual(self.post().json()["answer"], "Das Paket kostet 690 Euro im Monat.")
 
     def test_provider_failure_is_clean(self):
         import anthropic
@@ -485,7 +489,8 @@ class N8nGenerationTests(Base):
 
     def test_generation_goes_to_n8n_when_flag_on(self):
         r = self.post()
-        self.assertEqual((r.status_code, r.json()), (200, {"answer": "Das kostet 690 Euro."}))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["answer"], "Das kostet 690 Euro.")
         self.post_mock.assert_called_once()
         self.assertEqual(self.post_mock.call_args.args[0], "http://n8n.test/webhook/agent")
         body = self.post_mock.call_args.kwargs["json"]
@@ -504,12 +509,12 @@ class N8nGenerationTests(Base):
         self.assertFalse(Usage.objects.get().ok)
         # a matching prepared answer lets the view recover, exactly like the Anthropic path
         Faq.objects.create(question="Was kostet das Telefon Paket?", answer="Das Paket kostet 690 Euro im Monat.")
-        self.assertEqual(self.post().json(), {"answer": "Das Paket kostet 690 Euro im Monat."})
+        self.assertEqual(self.post().json()["answer"], "Das Paket kostet 690 Euro im Monat.")
 
     def test_missing_tokens_record_zero(self):
         self.post_mock.return_value = self._resp({"answer": "ok"})
         r = self.post()
-        self.assertEqual(r.json(), {"answer": "ok"})
+        self.assertEqual(r.json()["answer"], "ok")
         self.assertEqual(Usage.objects.get().tokens_in, 0)
 
     @override_settings(AGENT_BACKEND="local")
@@ -517,5 +522,5 @@ class N8nGenerationTests(Base):
         with mock.patch("anthropic.Anthropic") as A:
             A.return_value.messages.create.return_value = reply()
             r = self.post()
-        self.assertEqual(r.json(), {"answer": "Das kostet 690 Euro."})
+        self.assertEqual(r.json()["answer"], "Das kostet 690 Euro.")
         self.post_mock.assert_not_called()
