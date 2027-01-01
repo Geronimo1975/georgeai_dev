@@ -121,7 +121,10 @@ case "$cmd" in
     apply_tree "$rel/new"
     docker compose build georgeai-app
     docker tag "$IMAGE:latest" "$IMAGE:${sha:0:12}"
-    docker compose up -d --remove-orphans
+    docker compose up -d --no-build --remove-orphans
+    # compose does not recreate a running container when only the image tag moved:
+    # force it, so the freshly built image is what serves
+    docker compose up -d --no-build --no-deps --force-recreate georgeai-app
     docker compose exec -T georgeai-app python manage.py migrate --noinput
     reload_web
     health
