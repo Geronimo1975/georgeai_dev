@@ -67,16 +67,22 @@ _MEDIA_PERMS = {
 @staff_member_required
 def staff_file(request, path):
     """An uploaded file, for signed-in staff with the matching model permission."""
-    prefix = path.strip("/").split("/", 1)[0]
-    perm = _MEDIA_PERMS.get(prefix)
+    if ".." in path.split("/"):             # defence in depth against traversal
+        raise Http404("Not found")
+    root = Path(settings.MEDIA_ROOT).resolve()
+    try:
+        # resolve first so the permission is derived from where the path really
+        # lands, not from its raw prefix — otherwise `avatare/../turnuri/x.pdf`
+        # would be checked against view_avatar but serve a document.
+        full = Path(safe_join(str(root), path)).resolve()
+        rel = full.relative_to(root)
+    except (SuspiciousFileOperation, ValueError):
+        raise Http404("Not found")
+    perm = _MEDIA_PERMS.get(rel.parts[0]) if rel.parts else None
     if perm is None:
         raise Http404("Not found")          # unknown subdir: don't confirm it exists
     if not request.user.has_perm(perm):
         raise PermissionDenied
-    try:
-        full = Path(safe_join(str(settings.MEDIA_ROOT), path))
-    except SuspiciousFileOperation:
-        raise Http404("Not found")
     if not full.is_file():
         raise Http404("Not found")
     return FileResponse(full.open("rb"), as_attachment=full.suffix.lower() != ".pdf")
