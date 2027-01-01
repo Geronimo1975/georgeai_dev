@@ -47,42 +47,34 @@ services:
       - "traefik.http.services.georgeai.loadbalancer.server.port=80"
       - "traefik.http.middlewares.georgeai-https-redirect.redirectscheme.scheme=https"
       - "traefik.http.middlewares.georgeai-https-redirect.redirectscheme.permanent=true"
-      # www -> apex. Both hosts used to answer 200 with byte-identical content,
-      # which is a duplicate origin: canonical tags mitigate it for Google but
-      # every other consumer (AI crawlers, link equity, analytics) sees two
-      # sites. $${1} is doubled so docker compose does not eat it as variable
-      # interpolation before Traefik ever sees the label.
-      - "traefik.http.middlewares.georgeai-www-redirect.redirectregex.regex=^https?://www\\.georgeai\\.dev/(.*)"
-      - "traefik.http.middlewares.georgeai-www-redirect.redirectregex.replacement=https://georgeai.dev/$${1}"
-      - "traefik.http.middlewares.georgeai-www-redirect.redirectregex.permanent=true"
+      # ---- georgeai.dev — SUSPENDED at Hostinger (phishing appeal, KYC pending) ----
+      # georgeai.de (below) is now the permanent, canonical production home.
+      # Public DNS for .dev parks at 185.53.179.136 (dns-suspended.com sinkhole),
+      # so no Let's Encrypt cert is obtainable and no public request reaches this
+      # VPS. UNCOMMENT this block and redeploy ONLY after the suspension is lifted
+      # AND georgeai.dev resolves to 85.215.69.83 again — then .dev + www.dev 301
+      # to georgeai.de, consolidating link equity on the canonical host. Left
+      # active while suspended, Traefik would hammer a failing ACME challenge, so
+      # it stays commented until then. ($${2} is doubled so docker compose does
+      # not eat it before Traefik sees the label.)
+      # - "traefik.http.middlewares.georgeai-dev-to-de.redirectregex.regex=^https?://(www\\.)?georgeai\\.dev/(.*)"
+      # - "traefik.http.middlewares.georgeai-dev-to-de.redirectregex.replacement=https://georgeai.de/$${2}"
+      # - "traefik.http.middlewares.georgeai-dev-to-de.redirectregex.permanent=true"
+      # - "traefik.http.routers.georgeai-dev-http.rule=Host(`georgeai.dev`) || Host(`www.georgeai.dev`)"
+      # - "traefik.http.routers.georgeai-dev-http.entrypoints=web"
+      # - "traefik.http.routers.georgeai-dev-http.middlewares=georgeai-dev-to-de"
+      # - "traefik.http.routers.georgeai-dev-http.service=georgeai"
+      # - "traefik.http.routers.georgeai-dev.rule=Host(`georgeai.dev`) || Host(`www.georgeai.dev`)"
+      # - "traefik.http.routers.georgeai-dev.entrypoints=websecure"
+      # - "traefik.http.routers.georgeai-dev.tls=true"
+      # - "traefik.http.routers.georgeai-dev.tls.certresolver=letsencrypt"
+      # - "traefik.http.routers.georgeai-dev.middlewares=georgeai-dev-to-de"
+      # - "traefik.http.routers.georgeai-dev.service=georgeai"
 
-      # ---- production domain (apex) ----
-      - "traefik.http.routers.georgeai-http.rule=Host(`georgeai.dev`)"
-      - "traefik.http.routers.georgeai-http.entrypoints=web"
-      - "traefik.http.routers.georgeai-http.middlewares=georgeai-https-redirect"
-      - "traefik.http.routers.georgeai-http.service=georgeai"
-      - "traefik.http.routers.georgeai.rule=Host(`georgeai.dev`)"
-      - "traefik.http.routers.georgeai.entrypoints=websecure"
-      - "traefik.http.routers.georgeai.tls=true"
-      - "traefik.http.routers.georgeai.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.georgeai.service=georgeai"
-
-      # ---- www: kept routed (and kept on the cert) purely so it can 301 ----
-      # The http router redirects straight to the https apex in one hop rather
-      # than bouncing through georgeai-https-redirect first.
-      - "traefik.http.routers.georgeai-www-http.rule=Host(`www.georgeai.dev`)"
-      - "traefik.http.routers.georgeai-www-http.entrypoints=web"
-      - "traefik.http.routers.georgeai-www-http.middlewares=georgeai-www-redirect"
-      - "traefik.http.routers.georgeai-www-http.service=georgeai"
-      - "traefik.http.routers.georgeai-www.rule=Host(`www.georgeai.dev`)"
-      - "traefik.http.routers.georgeai-www.entrypoints=websecure"
-      - "traefik.http.routers.georgeai-www.tls=true"
-      - "traefik.http.routers.georgeai-www.tls.certresolver=letsencrypt"
-      - "traefik.http.routers.georgeai-www.middlewares=georgeai-www-redirect"
-      - "traefik.http.routers.georgeai-www.service=georgeai"
-
-      # ---- German domain (georgeai.de): same container; Django renders the
-      # German landing / sign-in from the Host header. www -> apex like .dev.
+      # ---- georgeai.de — PRODUCTION apex (canonical; the live public origin) ----
+      # Serves 200; Django renders the landing / sign-in from the Host header.
+      # www.georgeai.de 301s to the apex. georgeai.dev was the old primary but is
+      # suspended (see the commented block above) — .de is the canonical host now.
       # The old redesign preview moved to preview.georgeai.de (its own stack).
       - "traefik.http.middlewares.georgeai-de-www-redirect.redirectregex.regex=^https?://www\\.georgeai\\.de/(.*)"
       - "traefik.http.middlewares.georgeai-de-www-redirect.redirectregex.replacement=https://georgeai.de/$${1}"

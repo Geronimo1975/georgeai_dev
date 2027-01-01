@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# deploy.sh — georgeai.dev deployment pipeline
+# deploy.sh — georgeai.de deployment pipeline (georgeai.dev is suspended; see config below)
 #
 # Takes an HTML export (.zip) from the design tool, unpacks it into ./frontend/dist,
 # syncs the project to the VPS, brings up the nginx container behind Traefik,
@@ -22,11 +22,14 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # config
 # ---------------------------------------------------------------------------
-# Only the apex serves content. www is deliberately a permanent redirect to it
-# (deploy/docker-compose.yml, georgeai-www-redirect) — two hosts answering 200
+# georgeai.de is the production apex. georgeai.dev is suspended at Hostinger and
+# parks in public DNS (dns-suspended.com sinkhole), so its Traefik routers are
+# commented out in deploy/docker-compose.yml until the suspension is lifted.
+# Only the apex serves content; www is a permanent redirect to it
+# (deploy/docker-compose.yml, georgeai-de-www-redirect) — two hosts answering 200
 # with identical bytes is a duplicate origin, so the check below expects the 301.
-PROD_HOSTS=("georgeai.dev")
-PROD_REDIRECT_HOSTS=("www.georgeai.dev")
+PROD_HOSTS=("georgeai.de")
+PROD_REDIRECT_HOSTS=("www.georgeai.de")
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   sed -n '9,18p' "$0" | sed 's/^# \{0,1\}//'
@@ -171,7 +174,7 @@ check_redirect_to_apex() {
   case "$code" in
     301|308)
       case "$loc" in
-        https://georgeai.dev/*|https://georgeai.dev) ok "$url → $code → $loc" ;;
+        https://georgeai.de/*|https://georgeai.de) ok "$url → $code → $loc" ;;
         *) warn "$url → $code but to '$loc', expected the apex"; DEPLOY_FAIL=1 ;;
       esac
       ;;
@@ -189,5 +192,5 @@ for h in "${PROD_REDIRECT_HOSTS[@]}"; do check_redirect_to_apex "https://$h"; do
 # ---------------------------------------------------------------------------
 step "Done"
 [ "$DEPLOY_FAIL" -eq 0 ] || die "a host is reachable but returned a non-200 status — see above"
-ok "Live:  https://georgeai.dev"
+ok "Live:  https://georgeai.de"
 printf "\n%sTip:%s drop a new export in ./frontend/src/export and re-run ./deploy.sh to publish.\n" "$C_BOLD" "$C_RST"
