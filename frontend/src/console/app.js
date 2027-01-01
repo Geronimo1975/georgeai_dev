@@ -76,9 +76,9 @@
   }
 
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, ms = 2200) {
     els.toast.textContent = msg; els.toast.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => (els.toast.hidden = true), 2200);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (els.toast.hidden = true), ms);
   }
 
   function renderMarkdown(text) {
@@ -590,7 +590,9 @@
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data?.error?.message || `Request failed (${res.status})`);
+        const err = new Error(data?.error?.message || `Request failed (${res.status})`);
+        err.limited = res.status === 429;
+        throw err;
       }
       const reader = res.body.getReader(), dec = new TextDecoder();
       let buf = "";
@@ -610,6 +612,13 @@
       }
     } catch (e) {
       if (e.name === "AbortError") assistant.stop_reason = "user_cancelled";
+      else if (e.limited) { // refused before anything was saved: give the text back
+        state.messages = state.messages.filter((m) => m !== assistant && !String(m.id).startsWith("tmp-"));
+        if (payload.content && state.currentId === convId && !els.input.value) {
+          els.input.value = payload.content; autosize(); store.set(draftKey(), payload.content);
+        }
+        toast(e.message, 8000);
+      }
       else assistant.error = e.message || "Network error — check your connection and retry.";
     } finally {
       assistant.streaming = false;

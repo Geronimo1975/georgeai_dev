@@ -2,7 +2,7 @@
 from django.contrib import admin
 from django.db.models import Count, Sum
 
-from .models import Conversation, Message, MessageFeedback, Style, UserPreference
+from .models import ConsoleUsage, Conversation, Message, MessageFeedback, Style, UserPreference
 
 
 class MessageInline(admin.TabularInline):
@@ -84,3 +84,17 @@ class MessageFeedbackAdmin(admin.ModelAdmin):
     @admin.display(description="model", ordering="message__model")
     def model(self, obj):
         return obj.message.model
+
+
+@admin.register(ConsoleUsage)
+class ConsoleUsageAdmin(admin.ModelAdmin):
+    """What counts towards the daily limits. Deleting rows gives a user room again."""
+    list_display = ("created_at", "user", "model", "input_tokens", "output_tokens")
+    list_filter = ("model", "created_at")
+    search_fields = ("user__email",)
+    readonly_fields = ("user", "model", "input_tokens", "output_tokens", "created_at")
+    date_hierarchy = "created_at"
+    list_select_related = ("user",)
+
+    def has_add_permission(self, request):
+        return False

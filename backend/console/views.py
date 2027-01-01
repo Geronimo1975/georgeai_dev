@@ -21,7 +21,7 @@ from django.utils._os import safe_join
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
-from . import llm
+from . import limits, llm
 from .models import Conversation, Message, MessageFeedback, Style, UserPreference, style_usable_by
 
 MAX_MESSAGE_CHARS = 100_000
@@ -292,8 +292,23 @@ def switch_branch(request, pk):
     return JsonResponse({**conv_json(c), "messages": tree.path_json(leaf)})
 
 
+def limited(view):
+    """Turn ``LimitReached`` into a 429. It wraps the whole view, so the error has
+    already rolled back the view's transaction by the time it gets here."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        try:
+            return view(request, *args, **kwargs)
+        except limits.LimitReached as e:
+            resp = error(429, e.type, e.message)
+            resp["Retry-After"] = str(e.retry_after)
+            return resp
+    return wrapper
+
+
 @api_login_required
 @require_http_methods(["POST"])
+@limited
 def send_message(request, pk):
     """Save the user turn (or regenerate the last reply) and stream the answer as SSE."""
     c = own_conversation(request, pk)
@@ -356,12 +371,15 @@ def send_message(request, pk):
             c.style = new_style
         c.save()  # bumps updated_at so the sidebar re-sorts
 
-    # Never another user's prompt, even if an admin attached one by hand.
-    style_prompt = c.style.prompt if style_usable_by(c.style, c.owner_id) else ""
-    system = llm.build_system(personal, style_prompt)
+        # Never another user's prompt, even if an admin attached one by hand.
+        style_prompt = c.style.prompt if style_usable_by(c.style, c.owner_id) else ""
+        system = llm.build_system(personal, style_prompt)
+        api_messages = limits.trim_history([{"role": m.role, "content": m.content} for m in history if m.content])
+        # Last, inside the transaction: over the limit, the user turn is not saved either.
+        usage = limits.reserve(request.user, model, system, api_messages)
+
     needs_title = not c.title
     provider = llm.get_provider(model)
-    api_messages = [{"role": m.role, "content": m.content} for m in history if m.content]
     assistant_id = uuid.uuid4()
 
     def stream():
@@ -381,6 +399,7 @@ def send_message(request, pk):
             state["status"] = "error"
             state["error"] = friendly_error(exc)
         finally:
+            limits.settle(usage, result, "".join(parts), state["status"])
             reply = Message.objects.create(
                 id=assistant_id, conversation=c, parent=user_msg,
                 role=Message.Role.ASSISTANT, content="".join(parts), model=model,

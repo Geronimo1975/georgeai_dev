@@ -173,3 +173,25 @@ class LoginCode(models.Model):
 
     def __str__(self):
         return f"code for {self.email}"
+
+
+class ConsoleUsage(models.Model):
+    """One model call, for the daily limits (``console/limits.py``).
+
+    Kept apart from ``Message`` so deleting a chat does not reset the limit, and
+    ``SET_NULL`` so deleting an account does not lower the global total.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    model = models.CharField(max_length=64)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "created_at"], name="usage_user_created")]
+        verbose_name_plural = "console usage"
+
+    def __str__(self):
+        return f"{self.model}: {self.input_tokens} + {self.output_tokens}"

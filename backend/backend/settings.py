@@ -63,6 +63,13 @@ DEEPSEEK_API_KEY = env("DEEPSEEK_API_KEY", default="")
 DEEPSEEK_BASE_URL = env("DEEPSEEK_BASE_URL", default="https://api.deepseek.com")
 # Model new chats start on (must be available, else the catalog default is used).
 CONSOLE_DEFAULT_MODEL = env("CONSOLE_DEFAULT_MODEL", default="")
+# Daily limits (console/limits.py), input + output tokens together; 0 = no limit.
+# Every call reserves up to 8192 output tokens, so keep token limits well above that.
+CONSOLE_USER_DAILY_MESSAGES = env.int("CONSOLE_USER_DAILY_MESSAGES", default=50)
+CONSOLE_USER_DAILY_TOKENS = env.int("CONSOLE_USER_DAILY_TOKENS", default=300_000)
+CONSOLE_DAILY_TOKENS = env.int("CONSOLE_DAILY_TOKENS", default=2_000_000)  # all users together
+# Older turns beyond this many characters are not sent to the model.
+CONSOLE_HISTORY_CHARS = env.int("CONSOLE_HISTORY_CHARS", default=120_000)
 
 # Towers — the avatar on the site. The embedding model runs on this server.
 EMBEDDING_CACHE = env("EMBEDDING_CACHE", default=str(Path.home() / ".cache" / "georgeai-models"))
