@@ -107,11 +107,11 @@ function place() {
 }
 
 /* ---------- the guide: greeting in video, answers from the page's own FAQ (or your endpoint) ---------- */
-const VID = { en: 1, de: 1, ro: 1 }, endpoint = root.dataset.endpoint || '';
+const VID = { en: 1, de: 1, ro: 1, fr: 1, ar: 1 }, endpoint = root.dataset.endpoint || '';
 const video = document.createElement('video'); video.playsInline = true; video.preload = 'none'; video.crossOrigin = 'anonymous';
 /* between two sentences she keeps looking at the visitor: a calm silent loop (tools/cinematic/idle.sh), never a frozen picture */
 const idle = document.createElement('video'); idle.playsInline = idle.muted = idle.loop = true; idle.preload = 'auto'; idle.crossOrigin = 'anonymous';
-const alive = () => { if (!idle.src) idle.src = DIR + 'agent-idle.mp4?v=1'; if (!calm) idle.play().catch(() => {}); };
+const alive = () => { if (!idle.src) idle.src = DIR + 'agent-idle.mp4?v=2'; if (!calm) idle.play().catch(() => {}); };
 let sound = true, talkT = 0, nod = 0;
 /* one voice only: the guide's own, recorded (tools/cinematic/voice.py). A text without a recording stays text; the browser's voice is never used. */
 const audio = new Audio(); let clips = new Set(); audio.preload = 'none';
@@ -183,7 +183,7 @@ let R3 = null;
 function enter() {
   unhang(); hang();
   $('d-log').replaceChildren(); $('d-asks').parentElement.classList.remove('talked'); $('d-rtitle').textContent = F[room].t; chips(); $('d-ask').hidden = $('d-note').hidden = !endpoint; $('d-sound').hidden = !VID[lang] && !clips.size; $('d-back').focus({ preventScroll: true });
-  if (!video.src) video.src = DIR + `agent-${VID[lang] ? lang : 'en'}.mp4?v=2`;
+  if (!video.src) video.src = DIR + `agent-${VID[lang] ? lang : 'en'}.mp4?v=3`;
   alive(); scanOn = false; $('d-scan').setAttribute('aria-pressed', false); hush(); lx = ly = 0; mx = my = 0;
   R3?.load(F[room].room); setTimeout(() => { if (room >= 0) greet(); }, calm || !R3 ? 0 : 1500);
 }
@@ -269,7 +269,8 @@ async function gl() {
     fragmentShader: `varying vec2 u;uniform sampler2D v,w;uniform float a,scan,t,low,mixed,nod;vec3 at(vec2 q){return mix(texture2D(v,q).rgb,texture2D(w,q).rgb,mixed);}
       void main(){float up=smoothstep(.1,.75,u.y);vec2 p=u+mixed*vec2(sin(t*.55)*.0045+sin(t*.23)*.003,sin(t*1.25)*.0016)*up+vec2(0.,nod*.011)*smoothstep(.35,.7,u.y);p=clamp(p,.002,.998);   // she breathes and shifts her weight while she waits
       vec3 c=at(vec2(p.x*.5,p.y));float m=smoothstep(.08,.95,at(vec2(.5+p.x*.5,p.y)).r);
-      m*=mix(1.,smoothstep(0.,.2,u.y),low);float k=smoothstep(0.,.12,a*1.2-u.y);c=c*vec3(.86,.77,.68)*m;float ed=k*(1.-k)*4.;float ln=.5+.5*sin(u.y*520.);
+      m*=mix(1.,smoothstep(0.,.2,u.y),low);float k=smoothstep(0.,.12,a*1.2-u.y);vec2 e=vec2(.007,.012);float rim=m*(1.-min(min(at(vec2(.5+(p.x-e.x)*.5,p.y)).r,at(vec2(.5+min(p.x+e.x,.998)*.5,p.y)).r),at(vec2(.5+p.x*.5,min(p.y+e.y,.998))).r));   // a thin light from behind keeps the dark blazer off a dark room
+      c=(c*vec3(.95,.87,.79)+vec3(.012,.014,.02)+vec3(.62,.6,.62)*rim*.42)*m;float ed=k*(1.-k)*4.;float ln=.5+.5*sin(u.y*520.);
       c=mix(c,(vec3(.9,.62,.42)*dot(c,vec3(.33))*1.7)*(.55+.45*ln),scan*.75)+vec3(1.,.5,.28)*ed*m;gl_FragColor=vec4(c*k,m*k*(1.-scan*.25));}` }));
   guide.renderOrder = 5; rs.add(guide);
 
@@ -323,7 +324,7 @@ async function gl() {
     rc.rotation.set(0, rc.position.x * .22, 0); if (m) rc.rotation.x = -.16 * tv / TAN;
     // the guide keeps her place on screen: right of the conversation, or above it on phones
     aside += ((drawScreen(dt, a, tv, m) ? 1 : 0) - aside) * (calm || t0 < 1.2 ? 1 : k);   // she steps aside when there is a film to see
-    const Zg = 2.1, vh = 2 * tv * Zg, h = vh * (m ? .4 - .11 * aside : .62 - .06 * aside), w = h * 748 / 960; gu.low.value = m ? 1 : 0; guide.scale.set(w, h, 1);
+    const Zg = 2.1, vh = 2 * tv * Zg, h = vh * (m ? .4 - .11 * aside : .62 - .06 * aside), w = h * 810 / 960; gu.low.value = m ? 1 : 0; guide.scale.set(w, h, 1);
     guide.position.set(rc.position.x * .8 + vh * a * (m ? .24 * aside : .24 + .1 * aside), rc.position.y - vh / 2 + h / 2 + (m ? vh * (.35 + base / H) : -vh * .01) + (m ? rc.rotation.x * Zg : 0), rc.position.z - Zg);
     guide.rotation.y = rc.rotation.y; if (t0 > 1.3 || calm) gu.a.value += (1 - gu.a.value) * Math.min(1, dt * 2.2);
     const talks = video.readyState > 1 && !video.paused && !video.ended, ok = idle.readyState > 1;

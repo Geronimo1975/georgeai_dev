@@ -65,8 +65,8 @@
 
   function start(info) {
     var host = el("div", { id: "ga-avatar" }), root = host.attachShadow({ mode: "open" }), wrap = el("div", { className: rtl ? "rtl" : "", dir: rtl ? "rtl" : "ltr", lang: lang });
-    var fab = el("button", { className: "fab", type: "button" }, [el("img", { src: "/avatar/face.webp", alt: "", width: 46, height: 46 }), el("span", { textContent: t.open })]);
-    var face = el("div", { className: "face" }, [el("img", { src: "/avatar/face.webp", alt: "" })]), video = null, quiet = 0;
+    var fab = el("button", { className: "fab", type: "button" }, [el("img", { src: "/avatar/face.webp?v=2", alt: "", width: 46, height: 46 }), el("span", { textContent: t.open })]);
+    var face = el("div", { className: "face" }, [el("img", { src: "/avatar/face.webp?v=2", alt: "" })]), video = null, quiet = 0;
     var x = el("button", { className: "x", type: "button", textContent: "×" }); x.setAttribute("aria-label", t.close);
     var log = el("div", { className: "log" }); log.setAttribute("role", "log");
     var asks = el("div", { className: "q" }), input = el("input", { type: "text", maxLength: 300, placeholder: t.ph, autocomplete: "off" }); input.setAttribute("aria-label", t.ph);
@@ -80,7 +80,7 @@
 
     function talk(text) {
       if (calm) return;
-      if (!video) { video = el("video", { src: "/avatar/talk.mp4", muted: true, loop: true, playsInline: true }); face.append(video); }
+      if (!video) { video = el("video", { src: "/avatar/talk.mp4?v=2", muted: true, loop: true, playsInline: true }); face.append(video); }
       clearTimeout(quiet); video.play().then(function () { face.classList.add("on"); }).catch(function () {});
       quiet = setTimeout(rest, Math.min(9000, 1200 + text.length * 45));
     }
