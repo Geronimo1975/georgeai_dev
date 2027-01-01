@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الأسعار: باقات ذكاء اصطناعي بأسعار ثابتة | GeorgeAI</title>
 <meta name="description" content="باقات أتمتة بالذكاء الاصطناعي بأسعار ثابتة: قوائم عملاء متحقَّق منها من 299 يورو، تدقيق ظهور 490 يورو، رد هاتفي بالذكاء الاصطناعي 24/7، روبوتات دردشة للمواقع وأتمتة الأعمال. GDPR أولًا، مبنية للسوق الألمانية.">
@@ -22,7 +23,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2302060a'/%3E%3Cpath d='M10 7h12l-5 9 5 9H10l5-9z' fill='none' stroke='%23fb5e31' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/plusjakartasans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/cinematic/style.css?v=7">
+<link rel="stylesheet" href="/cinematic/style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm" crossorigin="anonymous" defer></script>
@@ -58,7 +59,6 @@
 
 <main id="main" tabindex="-1">
 <section class="page-head reveal">
-  <p class="kicker mono">الأسعار</p>
   <h1>أسعار ثابتة. بلا مفاجآت.</h1>
   <p class="lede">اختر باقة، ادفع مرة، وتبدأ العمل. لا تُحصَّل ضريبة القيمة المضافة وفق § 19 UStG، فالسعر الذي تراه هو ما تدفعه. الدفع عبر Stripe، بطاقة أو SEPA.</p>
   
@@ -67,7 +67,7 @@
 
 <!-- ===================== ONE-TIME ===================== -->
 <section class="packages" id="one-off">
-  <header class="sec-head reveal"><p class="kicker mono">اشترِ مرة واحدة، ويُسلَّم</p><h2>نطاق ثابت. سعر ثابت. موعد تسليم بالأيام.</h2><p>لا شيء يتجدد ولا شيء يحتاج إلغاء.</p></header>
+  <header class="sec-head reveal"><h2>نطاق ثابت. سعر ثابت. موعد تسليم بالأيام.</h2><p>لا شيء يتجدد ولا شيء يحتاج إلغاء.</p></header>
   <div class="pack-grid pack-full"><article class="pack reveal featured" id="lead-pack-100">
       <p class="mono">ابدأ هنا</p>
       <h3>عملاء جدد، جاهزون</h3>
@@ -99,7 +99,7 @@
 </section>
 <!-- ===================== MONTHLY ===================== -->
 <section class="packages" id="monthly">
-  <header class="sec-head reveal"><p class="kicker mono">يعمل كل يوم، من دونك</p><h2>نظام أبنيه وأسلّمه وأبقيه يعمل.</h2><p>الإعداد يُحصَّل مرة واحدة، على الفاتورة الأولى. الإلغاء بإشعار شهر.</p></header>
+  <header class="sec-head reveal"><h2>نظام أبنيه وأسلّمه وأبقيه يعمل.</h2><p>الإعداد يُحصَّل مرة واحدة، على الفاتورة الأولى. الإلغاء بإشعار شهر.</p></header>
   <div class="pack-grid pack-full four"><article class="pack reveal" id="chatbot">
       
       <h3>موقع يبيع وأنت نائم</h3>
@@ -140,7 +140,7 @@
 </section>
 <!-- ===================== AFTER ===================== -->
 <section class="flow reveal" aria-labelledby="after-h">
-  <p class="kicker mono">بعد النقر</p>
+  
   <h2 id="after-h">ماذا يحدث بعد الشراء.</h2>
   <ol>
     <li><h3>الدفع</h3><p>Stripe أو بطاقة أو SEPA. الفاتورة في بريدك خلال دقيقة.</p></li>
@@ -156,9 +156,9 @@
   <p class="lede">التدقيق المجاني يفحص موقعك ومسار استفساراتك ويخبرك أين يُجدي الذكاء الاصطناعي أولًا.</p>
   <div class="cta-row">
     <a class="btn btn-lg" href="/cinematic/ar/contact/" data-audit>احصل على تدقيق الظهور المجاني</a>
-    <a class="more" href="/cinematic/ar/pricing/">أو اطّلع على الباقات الثابتة <span aria-hidden="true">→</span></a>
+    <a class="more" href="/cinematic/ar/pricing/">أو اطّلع على الباقات الثابتة</a>
   </div>
-  <p class="mono trust">مبني ومستضاف في ألمانيا · GDPR افتراضيًا · ردود بالإنجليزية والألمانية والفرنسية والرومانية</p>
+  <p class="mono trust">مبني ومستضاف في ألمانيا. GDPR افتراضيًا. ردود بالإنجليزية والألمانية والفرنسية والرومانية.</p>
 </section>
 
 </main>

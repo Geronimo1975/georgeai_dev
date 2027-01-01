@@ -35,6 +35,7 @@ def head(title, desc, path, og_img='assets/george.jpg', extra_js=''):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -49,7 +50,7 @@ def head(title, desc, path, og_img='assets/george.jpg', extra_js=''):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2302060a'/%3E%3Cpath d='M10 7h12l-5 9 5 9H10l5-9z' fill='none' stroke='%23fb5e31' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/plusjakartasans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="{BASE}style.css?v=7">
+<link rel="stylesheet" href="{BASE}style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="{SRI['gsap']}" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="{SRI['st']}" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" integrity="{SRI['lenis']}" crossorigin="anonymous" defer></script>
@@ -92,7 +93,6 @@ SAND_SUB = '''<svg class="sand" viewBox="0 0 100 3000" preserveAspectRatio="none
 def page_head(kicker, h1, lede, img=None):
     fig = f'<figure class="ph-fig" aria-hidden="true"><img src="{BASE}assets/{img}" alt="" loading="eager" width="1600" height="900"></figure>' if img else ''
     return f'''<section class="page-head reveal">
-  <p class="kicker mono">{kicker}</p>
   <h1>{h1}</h1>
   <p class="lede">{lede}</p>
   {fig}
@@ -127,7 +127,7 @@ def cta_strip(h, p, primary='Get your free visibility audit'):
     <a class="btn btn-lg" href="{BASE}contact/" data-audit>{primary}</a>
     <a class="more" href="{BASE}pricing/">Or see fixed packages <span aria-hidden="true">→</span></a>
   </div>
-  <p class="mono trust">Built and hosted in Germany · GDPR by default · Replies in EN, DE, FR, RO</p>
+  <p class="mono trust">Built and hosted in Germany. GDPR by default. Replies in EN, DE, FR, RO.</p>
 </section>
 '''
 
@@ -149,12 +149,26 @@ def fix(html):
     html = html.replace('href="#pillars"', f'href="{BASE}services/"').replace('href="#story"', f'href="{BASE}about/"').replace('href="#work"', f'href="{BASE}work/"')
     html = html.replace('href="/services/">How it works', f'href="{BASE}services/">How it works')
     html = html.replace('href="/pricing/', f'href="{BASE}pricing/')
+    # Hallmark pass (audit 2026-12-31): strip the generated-UI tells the design was
+    # trained into -- decorative link arrows (gate 63) and inert section eyebrows
+    # (gate 54). Done here, after fragment assembly, so the exact-match .replace()
+    # couplings above still see the original markup. Functional labels (configurator
+    # step numbers, live-region labels) are deliberately NOT listed, so they stay.
+    html = html.replace(' <span aria-hidden="true">\u2192</span>', '')
+    for _eyebrow in (
+        'How it works', 'Services', 'Selected work', 'FAQ', 'What we build',
+        'The path', 'Prefer a person?', 'Your world. Your voice. One intelligence.',
+        'Every tool. One nervous system.', 'Buy once, delivered',
+        'Runs every day, without you', 'After you click',
+        'Fixed prices', 'Why GeorgeAI exists', 'Try it',
+    ):
+        html = html.replace(f'<p class="kicker mono">{_eyebrow}</p>', '')
     return html
 
 pages = {}
 # ---- HOME
 home = frag('hero') + SAND + frag('stats') + MARQ + HOW + SVCGRID + WORK4 + FAQ + FAQ_LD + cta_strip('Find out what AI can automate in your business. Free.', 'Enter your website. In a few minutes you get a report: where you lose enquiries, what AI could handle, and what it would cost. No call required.')
-pages['index.html'] = head('GeorgeAI: Your business, running while you sleep', 'Practical AI automation for German trades, clinics and service firms. n8n workflows, AI agents, AI visibility and web systems. Live in about two weeks. Free visibility audit.', '', extra_js=f'<link rel="stylesheet" href="{BASE}assets/district/district.css?v=7">\n<script src="{BASE}assets/district/district.js?v=12" defer></script>\n') + nav(None) + fix(home) + '\n</main>\n\n' + footer()
+pages['index.html'] = head('GeorgeAI: Your business, running while you sleep', 'Practical AI automation for German trades, clinics and service firms. n8n workflows, AI agents, AI visibility and web systems. Live in about two weeks. Free visibility audit.', '', extra_js=f'<link rel="stylesheet" href="{BASE}assets/district/district.css?v=7">\n<script src="{BASE}assets/district/district.js?v=14" defer></script>\n') + nav(None) + fix(home) + '\n</main>\n\n' + footer()
 
 # ---- SERVICES
 pil = frag('pillars').replace('<article class="pillar reveal" data-tilt>', '<article class="pillar reveal" data-tilt id="automation">', 1)
@@ -196,7 +210,7 @@ ct = page_head('Contact', 'Find out what AI can automate in your business. Free.
     <a class="btn btn-lg" href="#audit" data-audit>Get my free visibility audit</a>
     <a class="more" href="{BASE}pricing/">Or see fixed packages <span aria-hidden="true">→</span></a>
   </div>
-  <p class="mono trust">Built and hosted in Germany · GDPR by default · Replies in EN, DE, FR, RO</p>
+  <p class="mono trust">Built and hosted in Germany. GDPR by default. Replies in EN, DE, FR, RO.</p>
 </section>
 ''' + contact_extra
 pages['contact/index.html'] = head('Contact: free visibility audit | GeorgeAI', 'Get a free AI visibility audit of your website, or write to George directly. Replies in English, German, French and Romanian.', 'contact/') + nav('contact/') + fix(ct) + '\n</main>\n\n' + footer()

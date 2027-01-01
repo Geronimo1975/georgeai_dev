@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أتمتة n8n: سير عمل مباشر لأعمالك | GeorgeAI</title>
 <meta name="description" content="إحصاءات n8n حقيقية من خادمنا وشاهد سير عمل يعمل: استقبال العملاء المحتملين، طلبات Stripe، الحجز بعد مكالمة فائتة وفرز البريد. مستضاف ذاتيًا في ألمانيا.">
@@ -22,7 +23,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2302060a'/%3E%3Cpath d='M10 7h12l-5 9 5 9H10l5-9z' fill='none' stroke='%23fb5e31' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/plusjakartasans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/cinematic/style.css?v=7">
+<link rel="stylesheet" href="/cinematic/style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm" crossorigin="anonymous" defer></script>
@@ -72,7 +73,7 @@
     <div class="hud-tile t6"><span class="name">تشغيلات في اليوم</span><svg class="spark" id="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   </div>
   <div class="ops-copy">
-    <p class="kicker mono">كل أداة. جهاز عصبي واحد.</p>
+    
     <h1><span class="w1">n8n</span><span class="w2">يدير أعمالك بينما تنام.</span></h1>
     <p class="lede">الأرقام في اللوحات ليست نموذجًا. تأتي مباشرة من خادم n8n الذي يشغّل استقبال العملاء والطلبات وخطوط المحتوى لهذا الموقع. شاهد سير عمل يعمل أدناه.</p>
     <p class="live" id="live"><span class="dot"></span>جارٍ الاتصال</p>
@@ -102,13 +103,13 @@
       <div><div class="name">نجاح</div><div class="val" id="s-ok">—</div></div>
       <div><div class="name">متوسط الوقت</div><div class="val" id="s-avg">—</div></div>
     </div>
-    <p class="lede" style="font-size:1rem;margin-top:6px">اللوحة محاكاة في المتصفح لأربعة أنظمة سير عمل نشغّلها للعملاء. الإحصاءات أعلاه تُقرأ من الخادم الحقيقي كل خمس دقائق. <a class="more" href="/cinematic/ar/services/#automation">كيف نبنيه <span aria-hidden="true">→</span></a></p>
+    <p class="lede" style="font-size:1rem;margin-top:6px">اللوحة محاكاة في المتصفح لأربعة أنظمة سير عمل نشغّلها للعملاء. الإحصاءات أعلاه تُقرأ من الخادم الحقيقي كل خمس دقائق. <a class="more" href="/cinematic/ar/services/#automation">كيف نبنيه</a></p>
   </aside>
 </section>
 
 <!-- ===================== HOW IT WORKS ===================== -->
 <section class="flow reveal" aria-labelledby="n8n-flow-h">
-  <p class="kicker mono">كيف يعمل</p>
+  
   <h2 id="n8n-flow-h">مشغّل يدخل. نتيجة تخرج.</h2>
   <ol>
     <li><h3>المشغّل</h3><p>نموذج، دفعة، مكالمة، بريد إلكتروني، جدول زمني.</p></li>
@@ -125,9 +126,9 @@
   <p class="lede">يبدأ معظم العملاء بسير عمل واحد ويعملون خلال أسبوعين تقريبًا. التدقيق المجاني يعرض ما يمكن أن يعمل تلقائيًا في أعمالك.</p>
   <div class="cta-row">
     <a class="btn btn-lg" href="/cinematic/ar/contact/" data-audit>احصل على تدقيق الظهور المجاني</a>
-    <a class="more" href="/cinematic/ar/pricing/">أو اطّلع على الباقات الثابتة <span aria-hidden="true">→</span></a>
+    <a class="more" href="/cinematic/ar/pricing/">أو اطّلع على الباقات الثابتة</a>
   </div>
-  <p class="mono trust">مبني ومستضاف في ألمانيا · GDPR افتراضيًا · ردود بالإنجليزية والألمانية والفرنسية والرومانية</p>
+  <p class="mono trust">مبني ومستضاف في ألمانيا. GDPR افتراضيًا. ردود بالإنجليزية والألمانية والفرنسية والرومانية.</p>
 </section>
 
 </main>

@@ -54,7 +54,7 @@ def _grp(i, g):
     return f'<div class="svc-group reveal"><p class="mono">0{i}</p><h3>{g}</h3><ul>{items}</ul></div>'
 SVCGRID = '''<!-- ===================== SERVICES GRID ===================== -->
 <section class="svcs" id="services" aria-labelledby="svc-h">
-  <header class="sec-head reveal"><p class="kicker mono">Services</p><h2 id="svc-h">What I build for you.</h2><p>Sixteen services in five areas — software first, automation around it. Pick one or combine them; every one links to its own page with scope, process and outcome.</p></header>
+  <header class="sec-head reveal"><p class="kicker mono">Services</p><h2 id="svc-h">What I build for you.</h2><p>Sixteen services in five areas. Software first, automation around it. Pick one or combine them; every one links to its own page with scope, process and outcome.</p></header>
   <div class="svc-grid">''' + ''.join(_grp(i + 1, g) for i, g in enumerate(_order)) + '''</div>
 </section>
 '''

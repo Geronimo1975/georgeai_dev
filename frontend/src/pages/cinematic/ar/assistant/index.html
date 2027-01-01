@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المساعد: ذكاء اصطناعي بأسلوب جارفيس لأعمالك | GeorgeAI</title>
 <meta name="description" content="جرّب مساعد ذكاء اصطناعي بأسلوب جارفيس في متصفحك: أوامر صوتية ونصية تتحكم بالأجهزة وتحجز الاجتماعات وتعرض الحالة. مبني بـ n8n لأعمال حقيقية.">
@@ -22,7 +23,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2302060a'/%3E%3Cpath d='M10 7h12l-5 9 5 9H10l5-9z' fill='none' stroke='%23fb5e31' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/plusjakartasans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/cinematic/style.css?v=7">
+<link rel="stylesheet" href="/cinematic/style.css?v=8">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm" crossorigin="anonymous" defer></script>
@@ -72,7 +73,7 @@
     <div class="hud-tile t6"><span class="name">الرادار</span><svg class="radar" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="14"/><path d="M50 50 L50 4"/><path d="M4 50 H96"/><path class="sweep" d="M50 50 L50 4 A46 46 0 0 1 96 50 Z"/></svg></div>
   </div>
   <div class="ops-copy">
-    <p class="kicker mono">عالمك. صوتك. ذكاء واحد.</p>
+    
     <h1><span class="w1">JARVIS</span><span class="w2">لأعمالك.</span></h1>
     <p class="lede">يفكر. يفهم. ينفّذ. المساعد الذي نبنيه يرد على الهاتف ويحجز العمل ويتحكم بالمبنى، بلغة المتصل. جرّب العرض أدناه.</p>
     <div class="cta-row"><a class="btn" href="#jarvis">جرّبه الآن</a><a class="btn btn-ghost" href="/cinematic/ar/contact/" data-audit>ضعه على خطي الهاتفي</a></div>
@@ -122,13 +123,13 @@
       <div><div class="name">التوقيت المحلي</div><div class="val" id="clock">--:--</div></div>
       <div><div class="name">زمن الاستجابة</div><div class="val" id="lat">-- ms</div></div>
     </div>
-    <p class="lede" style="font-size:1rem;margin-top:6px">هذا العرض يعمل بالكامل في متصفحك. في التشغيل الفعلي تُحرّك الأوامر نفسها أنظمة حقيقية عبر n8n: الهواتف والتقويمات وCRM والمباني الذكية. <a class="more" href="/cinematic/ar/services/#automation">كيف نبنيه <span aria-hidden="true">→</span></a></p>
+    <p class="lede" style="font-size:1rem;margin-top:6px">هذا العرض يعمل بالكامل في متصفحك. في التشغيل الفعلي تُحرّك الأوامر نفسها أنظمة حقيقية عبر n8n: الهواتف والتقويمات وCRM والمباني الذكية. <a class="more" href="/cinematic/ar/services/#automation">كيف نبنيه</a></p>
   </aside>
 </section>
 
 <!-- ===================== HOW IT WORKS ===================== -->
 <section class="flow reveal" aria-labelledby="flow-h">
-  <p class="kicker mono">كيف يعمل</p>
+  
   <h2 id="flow-h">صوت يدخل. فعل يخرج.</h2>
   <ol>
     <li><h3>إدخال صوتي</h3><p>من الكلام إلى النص، بلغة المتصل.</p></li>
@@ -145,9 +146,9 @@
   <p class="lede">باقة الهاتف 24/7 تضع هذا المساعد على خطك خلال أسبوعين تقريبًا. والتدقيق المجاني يخبرك بما يمكنه تولّيه أيضًا.</p>
   <div class="cta-row">
     <a class="btn btn-lg" href="/cinematic/ar/contact/" data-audit>احصل على تدقيق الظهور المجاني</a>
-    <a class="more" href="/cinematic/ar/pricing/">أو اطّلع على الباقات الثابتة <span aria-hidden="true">→</span></a>
+    <a class="more" href="/cinematic/ar/pricing/">أو اطّلع على الباقات الثابتة</a>
   </div>
-  <p class="mono trust">مبني ومستضاف في ألمانيا · GDPR افتراضيًا · ردود بالإنجليزية والألمانية والفرنسية والرومانية</p>
+  <p class="mono trust">مبني ومستضاف في ألمانيا. GDPR افتراضيًا. ردود بالإنجليزية والألمانية والفرنسية والرومانية.</p>
 </section>
 
 </main>
