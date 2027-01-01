@@ -53,7 +53,9 @@ jobs:
       - name: Dependency vulnerability scan (pip-audit)
         run: |
           pip install pip-audit
-          pip-audit -r backend/requirements.txt
+          # 2027-01-01: CVE-2026-137940 (Pillow 13.0.0) has no fixed release yet.
+          # Ignore only this one; remove when Pillow ships a fix.
+          pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
 
       - name: Run migrations
         working-directory: backend
